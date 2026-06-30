@@ -360,6 +360,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sanak_app/page/pilihKarakterPage.dart';
 import 'package:sanak_app/widgets/dialogPilihSekolah.dart';
+import 'package:sanak_app/widgets/inputFIeldV1.dart';
 import 'package:sizer/sizer.dart';
 
 class Enteringpage extends StatefulWidget {
@@ -395,9 +396,7 @@ class _EnteringpageState extends State<Enteringpage> {
     ctrumur.dispose();
     ctrsekolah.dispose();
 
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-    ]);
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
     super.dispose();
   }
@@ -413,10 +412,7 @@ class _EnteringpageState extends State<Enteringpage> {
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: Colors.transparent,
-          insetPadding: EdgeInsets.symmetric(
-            horizontal: 5.w,
-            vertical: 4.h,
-          ),
+          insetPadding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 4.h),
           child: Container(
             constraints: const BoxConstraints(maxWidth: 480),
             decoration: BoxDecoration(
@@ -442,10 +438,7 @@ class _EnteringpageState extends State<Enteringpage> {
                     ),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [
-                          Color(0xFF1F6B3F),
-                          Color(0xFF368D52),
-                        ],
+                        colors: [Color(0xFF1F6B3F), Color(0xFF368D52)],
                       ),
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(28),
@@ -459,10 +452,7 @@ class _EnteringpageState extends State<Enteringpage> {
                           decoration: BoxDecoration(
                             color: const Color(0xFFFFD15A),
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2.5,
-                            ),
+                            border: Border.all(color: Colors.white, width: 2.5),
                           ),
                           child: Icon(
                             Icons.waving_hand_rounded,
@@ -485,7 +475,7 @@ class _EnteringpageState extends State<Enteringpage> {
                           'Isi data singkat sebelum memulai petualangan SANAK.',
                           textAlign: TextAlign.center,
                           style: GoogleFonts.nunito(
-                            fontSize: 11.5.sp,
+                            fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
                             color: Colors.white.withOpacity(0.88),
                           ),
@@ -495,15 +485,10 @@ class _EnteringpageState extends State<Enteringpage> {
                   ),
 
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      6.w,
-                      2.6.h,
-                      6.w,
-                      3.h,
-                    ),
+                    padding: EdgeInsets.fromLTRB(6.w, 2.6.h, 6.w, 3.h),
                     child: Column(
                       children: [
-                        _buildInputField(
+                        buildInputField(
                           controller: ctrname,
                           hintText: 'Nama kamu siapa?',
                           icon: Icons.person_rounded,
@@ -511,7 +496,7 @@ class _EnteringpageState extends State<Enteringpage> {
 
                         SizedBox(height: 1.7.h),
 
-                        _buildInputField(
+                        buildInputField(
                           controller: ctrsekolah,
                           hintText: 'Kamu sekolah di mana?',
                           icon: Icons.school_rounded,
@@ -526,7 +511,7 @@ class _EnteringpageState extends State<Enteringpage> {
                         Row(
                           children: [
                             Expanded(
-                              child: _buildInputField(
+                              child: buildInputField(
                                 controller: ctrumur,
                                 hintText: 'Usia',
                                 icon: Icons.cake_rounded,
@@ -571,7 +556,7 @@ class _EnteringpageState extends State<Enteringpage> {
                         Text(
                           'Usia belajar SANAK: 6 sampai 8 tahun',
                           style: GoogleFonts.nunito(
-                            fontSize: 10.sp,
+                            fontSize: 13.sp,
                             color: const Color(0xFF6D756E),
                             fontWeight: FontWeight.w600,
                           ),
@@ -622,7 +607,7 @@ class _EnteringpageState extends State<Enteringpage> {
                           child: Text(
                             'Nanti saja',
                             style: GoogleFonts.nunito(
-                              fontSize: 12.sp,
+                              fontSize: 13.sp,
                               color: const Color(0xFF667168),
                               fontWeight: FontWeight.w700,
                             ),
@@ -649,67 +634,10 @@ class _EnteringpageState extends State<Enteringpage> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => PilihKarakterPage(
-            nama: ctrname.text.trim(),
-          ),
+          builder: (context) => PilihKarakterPage(nama: ctrname.text.trim()),
         ),
       );
     }
-  }
-
-  Widget _buildInputField({
-    required TextEditingController controller,
-    required String hintText,
-    required IconData icon,
-    bool readOnly = false,
-    VoidCallback? onTap,
-  }) {
-    return TextField(
-      controller: controller,
-      readOnly: readOnly,
-      onTap: onTap,
-      style: GoogleFonts.nunito(
-        fontSize: 13.sp,
-        color: const Color(0xFF243127),
-        fontWeight: FontWeight.w700,
-      ),
-      decoration: InputDecoration(
-        hintText: hintText,
-        hintStyle: GoogleFonts.nunito(
-          fontSize: 12.5.sp,
-          color: const Color(0xFF8A938C),
-          fontWeight: FontWeight.w600,
-        ),
-        prefixIcon: Icon(
-          icon,
-          color: const Color(0xFF2E8B57),
-        ),
-        filled: true,
-        fillColor: const Color(0xFFF4F8F2),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 4.w,
-          vertical: 1.8.h,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Color(0xFFD8E5D7),
-            width: 1.3,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: Color(0xFF2E8B57),
-            width: 2,
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _buildAgeButton({
@@ -726,11 +654,7 @@ class _EnteringpageState extends State<Enteringpage> {
         child: SizedBox(
           width: 12.w,
           height: 7.h,
-          child: Icon(
-            icon,
-            color: Colors.white,
-            size: 22.sp,
-          ),
+          child: Icon(icon, color: Colors.white, size: 22.sp),
         ),
       ),
     );
@@ -749,16 +673,10 @@ class _EnteringpageState extends State<Enteringpage> {
         child: Ink(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [
-                Color(0xFFFFD252),
-                Color(0xFFFFB900),
-              ],
+              colors: [Color(0xFFFFD252), Color(0xFFFFB900)],
             ),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: const Color(0xFF2B2514),
-              width: 2,
-            ),
+            border: Border.all(color: const Color(0xFF2B2514), width: 2),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x55000000),
@@ -770,11 +688,7 @@ class _EnteringpageState extends State<Enteringpage> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                color: const Color(0xFF1C1C1C),
-                size: 25.sp,
-              ),
+              Icon(icon, color: const Color(0xFF1C1C1C), size: 25.sp),
               SizedBox(width: 1.6.w),
               Text(
                 text,
@@ -797,10 +711,7 @@ class _EnteringpageState extends State<Enteringpage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/png/back1.png',
-            fit: BoxFit.cover,
-          ),
+          Image.asset('assets/png/back1.png', fit: BoxFit.cover),
 
           const DecoratedBox(
             decoration: BoxDecoration(
@@ -819,10 +730,7 @@ class _EnteringpageState extends State<Enteringpage> {
 
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 6.w,
-                vertical: 2.h,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
               child: Column(
                 children: [
                   SizedBox(height: 2.h),
@@ -888,10 +796,7 @@ class _EnteringpageState extends State<Enteringpage> {
                     ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF1E6B3C),
-                          Color(0xFF31894E),
-                        ],
+                        colors: [Color(0xFF1E6B3C), Color(0xFF31894E)],
                       ),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
@@ -923,14 +828,11 @@ class _EnteringpageState extends State<Enteringpage> {
                     'Belajar sholat sambil bermain bersama SANAK',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.nunito(
-                      fontSize: 12.sp,
+                      fontSize: 14.sp,
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
                       shadows: const [
-                        Shadow(
-                          color: Color(0x99000000),
-                          blurRadius: 5,
-                        ),
+                        Shadow(color: Color(0x99000000), blurRadius: 5),
                       ],
                     ),
                   ),
@@ -940,10 +842,7 @@ class _EnteringpageState extends State<Enteringpage> {
                     transitionBuilder: (child, animation) {
                       return FadeTransition(
                         opacity: animation,
-                        child: ScaleTransition(
-                          scale: animation,
-                          child: child,
-                        ),
+                        child: ScaleTransition(scale: animation, child: child),
                       );
                     },
                     child:

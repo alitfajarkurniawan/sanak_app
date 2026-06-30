@@ -112,21 +112,12 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                   ),
                   CartoonButtonV2(
                     onPressed: () {},
-                    title: "Belajar Doa",
-                    icon: Icons.party_mode_sharp,
-                    color1: Color(0xFF81C784),
-                    color2: Color(0xFF388E3C),
-                    linecolor: Color(0xFF1B5E20),
-                    linefontcolor: Color(0xFF1B5E20),
-                  ),
-                  CartoonButtonV2(
-                    onPressed: () {},
-                    title: "Surat Pendek",
-                    icon: Icons.party_mode_sharp,
-                    color1: HexColor("#fff95b"),
-                    color2: HexColor("#ff930f"),
-                    linecolor: Color(0xFFF57C00),
-                    linefontcolor: Color(0xFFF57C00),
+                    title: "Check In Sholat",
+                    icon: Icons.check_box,
+                    color1: HexColor("#FFE53B"),
+                    color2: HexColor("#00FFFF"),
+                    linecolor: HexColor("#00FFFF"),
+                    linefontcolor: Color.fromARGB(255, 13, 144, 66),
                   ),
 
                   CartoonButtonV2(

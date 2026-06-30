@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:sizer/sizer.dart';
 
 // Gunakan model data yang telah dibuat sebelumnya
 class GameTiruGerakanPage extends StatefulWidget {
@@ -13,7 +15,7 @@ class _SimulatorSholatPageState extends State<GameTiruGerakanPage> {
   final AudioPlayer _audioPlayer = AudioPlayer();
   int _currentIndex = 0;
   bool _isPlaying = false;
-
+  String? pilihansholat;
   // 1. Daftar data gerakan dan bacaan sholat (Contoh 3 gerakan pertama)
   final List<Map<String, String>> _daftarRukun = [
     {
@@ -44,6 +46,7 @@ class _SimulatorSholatPageState extends State<GameTiruGerakanPage> {
   @override
   void initState() {
     super.initState();
+
     _playAudio(); // Putar audio gerakan pertama saat game dimulai
   }
 
@@ -64,6 +67,9 @@ class _SimulatorSholatPageState extends State<GameTiruGerakanPage> {
     } catch (e) {
       print("Audio belum siap atau file tidak ditemukan: $e");
     }
+    if (mounted) {
+      dialogPilihJadwal();
+    }
   }
 
   // 3. Fungsi lanjut ke gerakan berikutnya
@@ -76,6 +82,172 @@ class _SimulatorSholatPageState extends State<GameTiruGerakanPage> {
     } else {
       _showSelesaiDialog();
     }
+  }
+
+  void dialogPilihJadwal() {
+    showDialog(
+      barrierDismissible: false,
+      context: context,
+      builder: (BuildContext context) {
+        // --- Bungkus AlertDialog dengan StatefulBuilder ---
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setDialogState) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: Text(
+                'Pilih Sholat Yang Ingin Kamu Tunaikan Ya.! 🌟',
+                // textAlign: Center,
+                style: GoogleFonts.nunito(
+                  textStyle: TextStyle(
+                    fontSize: 16.sp,
+                    color: Colors.green,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              content: StatefulBuilder(
+                builder: (BuildContext context, setState) {
+                  return Container(
+                    height: 43.h,
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: 35.h,
+                          width: double.maxFinite,
+                          child: ListView(
+                            shrinkWrap: true,
+                            children: [
+                              RadioListTile(
+                                title: Text(
+                                  "Subuh",
+                                  style: GoogleFonts.nunito(
+                                    textStyle: TextStyle(
+                                      fontSize: 17.sp,
+                                      color: Colors.purple,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                value: "Subuh",
+                                groupValue: pilihansholat,
+                                onChanged: (String? value) {
+                                  setState(() {
+                                    pilihansholat = value;
+                                  });
+                                },
+                              ),
+                              RadioListTile(
+                                title: Text(
+                                  "Zuhur",
+                                  style: GoogleFonts.nunito(
+                                    textStyle: TextStyle(
+                                      fontSize: 17.sp,
+                                      color: Colors.purple,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                value: "Zuhur",
+                                groupValue: pilihansholat,
+                                onChanged: (String? value) {
+                                  setState(() {
+                                    pilihansholat = value;
+                                  });
+                                },
+                              ),
+                              RadioListTile(
+                                title: Text(
+                                  "Ashar",
+                                  style: GoogleFonts.nunito(
+                                    textStyle: TextStyle(
+                                      fontSize: 17.sp,
+                                      color: Colors.purple,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                value: "Ashar",
+                                groupValue: pilihansholat,
+                                onChanged: (String? value) {
+                                  setState(() {
+                                    pilihansholat = value;
+                                  });
+                                },
+                              ),
+                              RadioListTile(
+                                title: Text(
+                                  "Magrib",
+                                  style: GoogleFonts.nunito(
+                                    textStyle: TextStyle(
+                                      fontSize: 17.sp,
+                                      color: Colors.purple,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                value: "Magrib",
+                                groupValue: pilihansholat,
+                                onChanged: (String? value) {
+                                  setState(() {
+                                    pilihansholat = value;
+                                  });
+                                },
+                              ),
+                              RadioListTile(
+                                title: Text(
+                                  "Isya",
+                                  style: GoogleFonts.nunito(
+                                    textStyle: TextStyle(
+                                      fontSize: 17.sp,
+                                      color: Colors.purple,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                value: "Isya",
+                                groupValue: pilihansholat,
+                                onChanged: (String? value) {
+                                  setState(() {
+                                    pilihansholat = value;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        Center(
+                          child: Visibility(
+                            visible: pilihansholat != null ? true : false,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                // Navigator.of(
+                                //   context,
+                                // ).pop(); // Kembali ke menu utama daftar game
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green,
+                              ),
+                              child: const Text(
+                                'Ayo Mulai Kerjakan !',
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   // 4. Dialog selamat jika selesai semua gerakan
@@ -271,4 +443,20 @@ class _SimulatorSholatPageState extends State<GameTiruGerakanPage> {
       ),
     );
   }
+}
+
+Widget _textbutton({required String tite, VoidCallback? ontap}) {
+  return TextButton(
+    onPressed: () {},
+    child: Text(
+      tite,
+      style: GoogleFonts.nunito(
+        textStyle: TextStyle(
+          fontSize: 17.sp,
+          color: Colors.purple,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ),
+  );
 }

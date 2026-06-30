@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:sanak_app/page/gamePilihGerakanPage.dart';
 import 'package:sanak_app/page/gamePuzzleRukunPageV2.dart';
+import 'package:sanak_app/page/gameTebakBacaanPage.dart';
 import 'package:sanak_app/page/gameTiruGerakanPage.dart';
 import 'package:sanak_app/widgets/cartoonListile.dart';
 import 'package:sizer/sizer.dart';
@@ -135,7 +136,7 @@ class _ListGamePageState extends State<ListGamePage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => GamePuzzleRukunPagev2(),
+                          builder: (context) => GameTebakBacaanPage(),
                         ),
                       );
                     },
