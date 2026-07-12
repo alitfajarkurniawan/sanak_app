@@ -1,11 +1,14 @@
+import 'dart:convert';
+
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hexcolor/hexcolor.dart';
-import 'package:sanak_app/page/gamePilihGerakanPage.dart';
 import 'package:sanak_app/page/listGamePage.dart';
+import 'package:sanak_app/page/profilPage.dart';
 import 'package:sanak_app/widgets/cartoonBUttonV2.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
 
 class BerandaPageV2 extends StatefulWidget {
@@ -18,10 +21,33 @@ class BerandaPageV2 extends StatefulWidget {
 
 class _BerandaPageV2State extends State<BerandaPageV2> {
   bool isMuted = false;
+  String _avatarUrl =
+      'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea';
+
+  String? _avatarBase64;
+
   @override
   void initState() {
     super.initState();
     _startBackgroundMusic();
+    getPref();
+  }
+
+  void getPref() async {
+    String nama = widget.nama;
+    // loading();
+    final prefs = await SharedPreferences.getInstance();
+    final String? xnama = prefs.getString('nama');
+    final String? xiddoc = prefs.getString('iddoc');
+    final String? xurlavatr = prefs.getString('urlavatar');
+    setState(() {
+      // uid = xuid.toString();
+      nama = xnama.toString();
+
+      _avatarUrl =
+          xurlavatr ??
+          "https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea";
+    });
   }
 
   Future<void> _startBackgroundMusic() async {
@@ -68,16 +94,39 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                 width: double.infinity,
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 20,
-                      backgroundImage: AssetImage("assets/png/agam.png"),
+                    SizedBox(
+                      width: 10.w,
+                      height: 5.h,
+                      child: ClipOval(
+                        child:
+                            _avatarUrl != null
+                                ? Image.network(
+                                  _avatarUrl!,
+                                  fit: BoxFit.cover,
+                                  width: 110,
+                                  height: 110,
+                                )
+                                : (_avatarBase64 != null
+                                    ? Image.memory(
+                                      base64Decode(_avatarBase64!),
+                                      fit: BoxFit.cover,
+                                      width: 110,
+                                      height: 110,
+                                    )
+                                    : Image.network(
+                                      _avatarUrl!,
+                                      fit: BoxFit.cover,
+                                      width: 110,
+                                      height: 110,
+                                    )),
+                      ),
                     ),
                     Gap(2.w),
                     Text(
                       "Hai, ${widget.nama}!",
-                      style: GoogleFonts.fuzzyBubbles(
+                      style: GoogleFonts.exo(
                         textStyle: TextStyle(
-                          fontSize: 12.sp,
+                          fontSize: 18.sp,
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
@@ -151,6 +200,20 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                     color2: HexColor("#00B7B5"),
                     linecolor: HexColor("#005461"),
                     linefontcolor: HexColor("#005461"),
+                  ),
+                  CartoonButtonV2(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => ProfilPage()),
+                      );
+                    },
+                    title: "Profil",
+                    icon: Icons.person,
+                    color1: HexColor("#6454F0"),
+                    color2: HexColor("#6EE2F5"),
+                    linecolor: HexColor("#6454F0"),
+                    linefontcolor: Color(0xFF0D47A1),
                   ),
                 ],
               ),

@@ -2,7 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sanak_app/firebase_options.dart';
-import 'package:sanak_app/page/enteringPage.dart';
+import 'package:sanak_app/page/cekLoginPage.dart';
 import 'package:sizer/sizer.dart';
 
 Future<void> main() async {
@@ -44,6 +44,6 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
-    return Enteringpage();
+    return CekLoginPage();
   }
 }
