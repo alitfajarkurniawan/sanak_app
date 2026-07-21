@@ -2,12 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:iconsax_plus/iconsax_plus.dart';
-import 'package:sanak_app/widgets/dialogInfo.dart';
+import 'package:hexcolor/hexcolor.dart';
+import 'package:line_icons/line_icons.dart';
+import 'package:ndialog/ndialog.dart';
+import 'package:sanak_app/page/listGamePage.dart';
 import 'package:sizer/sizer.dart';
 
 class GamePuzzleRukunPagev2 extends StatefulWidget {
-  const GamePuzzleRukunPagev2({super.key});
+  const GamePuzzleRukunPagev2({
+    super.key,
+    required this.nama,
+    required this.asalsekolah,
+  });
+  final String nama;
+  final String asalsekolah;
 
   @override
   State<GamePuzzleRukunPagev2> createState() => _GamePuzzleRukunPagev2State();
@@ -23,6 +31,29 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
   int scorex = 0;
   int nyawa = 3;
   int level = 1;
+  bool _scoreSudahDisimpan = false;
+
+  Future<void> _simpanScorePuzzle({
+    required bool berhasil,
+    required int levelTersimpan,
+  }) async {
+    if (_scoreSudahDisimpan) return;
+
+    setState(() {
+      _scoreSudahDisimpan = true;
+    });
+
+    await FirebaseFirestore.instance.collection('score_puzzles').add({
+      'nama': widget.nama,
+      'asal_sekolah': widget.asalsekolah,
+      'nilai_score': scorex,
+      'level_terakhir_berhasil_selesai': levelTersimpan,
+      'jumlah_nyawa_kesempatan_saat_selesai': nyawa,
+      'status': berhasil ? 'berhasil menyelesaikan' : 'belum berhasil',
+      'terakhir_update': FieldValue.serverTimestamp(),
+    });
+  }
+
   // Fungsi untuk menginisialisasi game setelah data Firestore berhasil dimuat
   void _initializeGame(List<DocumentSnapshot> docs) {
     // Pastikan game diinisialisasi ulang saat jumlah dokumen berubah,
@@ -56,21 +87,92 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
     }
   }
 
-  void kurangNyawa() {
+  Future<void> kurangNyawa() async {
     setState(() {
       nyawa = nyawa - 1;
     });
 
     if (nyawa == 0) {
-      dialogInfo(
-        context,
-        IconsaxPlusBold.warning_2,
-        "Kesempatan Kamu Habis, Ayo Belajar Lagi!",
-        () {
-          _resetGame(false);
-        },
-        Colors.redAccent,
+      await _simpanScorePuzzle(
+        berhasil: false,
+        levelTersimpan: level > 1 ? level - 1 : 0,
       );
+
+      if (!mounted) return;
+
+      Dialog(
+        backgroundColor: Colors.white,
+        child: Container(
+          height: 28.h,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.warning_rounded,
+                size: 30.sp,
+                color: Colors.deepOrange,
+              ),
+              Gap(10.sp),
+              Text(
+                "Kesempatan Mu Habis, AYo Belajar Lagi",
+                style: GoogleFonts.ubuntu(
+                  textStyle: TextStyle(
+                    fontSize: 14.sp,
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Gap(10.sp),
+              ElevatedButton(
+                onPressed: () {
+                  if (!mounted) return;
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder:
+                          (context) => ListGamePage(
+                            nama: widget.nama,
+                            asalsekolah: widget.asalsekolah,
+                          ),
+                    ),
+                  );
+                },
+                child: Text(
+                  "Ok",
+                  style: GoogleFonts.exo(
+                    textStyle: TextStyle(
+                      fontSize: 14.sp,
+                      color: Colors.black,
+                      // fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ).show(context);
+      // dialogInfo(
+      //   context,
+      //   IconsaxPlusBold.warning_2,
+      //   "Kesempatan Kamu Habis, Ayo Belajar Lagi!",
+      //   () {
+      //     _resetGame(false);
+      //     Navigator.pushReplacement(
+      //       context,
+      //       MaterialPageRoute(
+      //         builder:
+      //             (context) => ListGamePage(
+      //               nama: widget.nama,
+      //               asalsekolah: widget.asalsekolah,
+      //             ),
+      //       ),
+      //     );
+      //   },
+      //   Colors.redAccent,
+      // );
     }
   }
 
@@ -108,7 +210,7 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
               child: Column(
                 children: [
                   Container(
-                    height: 9.h,
+                    height: 10.h,
                     padding: EdgeInsets.all(15.sp),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(15.sp),
@@ -117,18 +219,72 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        Container(
-                          child: Row(
-                            children: List.generate(3, (index) {
-                              return Icon(
-                                index < nyawa
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
-                                color: Colors.red,
-                                size: 20.sp,
-                              );
-                            }),
-                          ),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 15.sp,
+                                    backgroundColor: Colors.deepOrange[500],
+                                    child: Icon(
+                                      LineIcons.child,
+                                      size: 18.sp,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  Card(
+                                    color: HexColor('#7A5648'),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        15.sp,
+                                      ),
+                                    ),
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10.sp,
+                                        vertical: 5.sp,
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Container(
+                                            // padding: EdgeInsets.all(7.sp),
+                                            child: Text(
+                                              widget.nama
+                                                  .toString()
+                                                  .toUpperCase(),
+                                              style: GoogleFonts.baloo2(
+                                                textStyle: TextStyle(
+                                                  fontSize: 12.sp,
+                                                  color: Colors.white,
+                                                  // fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              child: Row(
+                                children: List.generate(3, (index) {
+                                  return Icon(
+                                    index < nyawa
+                                        ? Icons.favorite
+                                        : Icons.favorite_border,
+                                    color: Colors.red,
+                                    size: 20.sp,
+                                  );
+                                }),
+                              ),
+                            ),
+                          ],
                         ),
                         Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -145,9 +301,10 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                               ),
                             ),
                             Container(
-                              padding: EdgeInsets.all(7.sp),
+                              padding: EdgeInsets.all(8.sp),
                               decoration: BoxDecoration(
-                                color: Colors.amberAccent,
+                                borderRadius: BorderRadius.circular(8.sp),
+                                color: Colors.orange[400],
                               ),
                               child: Text(
                                 'Level - $level',
@@ -234,7 +391,7 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                           },
                           builder: (context, candidateData, rejectedData) {
                             return Container(
-                              height: 65,
+                              height: 6.h,
                               decoration: BoxDecoration(
                                 color:
                                     currentPlacedData != null
@@ -251,27 +408,35 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                               ),
                               child: Row(
                                 children: [
-                                  const SizedBox(width: 15),
+                                  // const SizedBox(width: 15),
+                                  Gap(12.sp),
                                   CircleAvatar(
                                     backgroundColor: Colors.teal,
                                     child: Text(
                                       '$targetId',
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: GoogleFonts.ubuntu(
+                                        fontSize: 15.sp,
+                                        textStyle: TextStyle(
+                                          // fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 15),
+                                  Gap(13.sp),
                                   Text(
                                     currentPlacedData != null
                                         ? currentPlacedData['nama']
                                         : 'Tarik rukun ke-$targetId ke sini',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color:
-                                          currentPlacedData != null
-                                              ? Colors.black
-                                              : Colors.grey,
+                                    style: GoogleFonts.ubuntu(
+                                      fontSize: 13.sp,
+                                      textStyle: TextStyle(
+                                        // fontWeight: FontWeight.bold,
+                                        color:
+                                            currentPlacedData != null
+                                                ? Colors.black
+                                                : Colors.grey,
+                                      ),
                                     ),
                                   ),
                                   const Spacer(),
@@ -294,7 +459,7 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
 
                   // --- AREA POTONGAN PUZZLE (PILIHAN ACAK) ---
                   Expanded(
-                    flex: 2,
+                    flex: 3,
                     child:
                         isGameOver
                             ? Column(
@@ -312,12 +477,18 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                                 ),
                                 const SizedBox(height: 10),
                                 ElevatedButton(
-                                  onPressed: () {
+                                  onPressed: () async {
+                                    if (level == 6) {
+                                      await _simpanScorePuzzle(
+                                        berhasil: true,
+                                        levelTersimpan: level,
+                                      );
+                                    }
                                     _resetGame(true);
                                     level++;
                                   },
                                   child: Text(
-                                    'Main Lagi',
+                                    'Main Level Selanjutnya',
                                     style: GoogleFonts.ubuntu(
                                       textStyle: TextStyle(
                                         fontSize: 14.sp,
@@ -329,29 +500,32 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                                 ),
                               ],
                             )
-                            : Wrap(
-                              spacing: 10,
-                              runSpacing: 10,
-                              children:
-                                  _shuffledOptions.map((doc) {
-                                    final data =
-                                        doc.data() as Map<String, dynamic>;
-                                    return Draggable<Map<String, dynamic>>(
-                                      data: data,
-                                      feedback: Material(
-                                        color: Colors.transparent,
-                                        child: _buildPuzzlePiece(
-                                          data,
-                                          isDragging: true,
+                            : Container(
+                              // height: 50.h,
+                              child: Wrap(
+                                spacing: 15.sp,
+                                runSpacing: 13.sp,
+                                children:
+                                    _shuffledOptions.map((doc) {
+                                      final data =
+                                          doc.data() as Map<String, dynamic>;
+                                      return Draggable<Map<String, dynamic>>(
+                                        data: data,
+                                        feedback: Material(
+                                          color: Colors.transparent,
+                                          child: _buildPuzzlePiece(
+                                            data,
+                                            isDragging: true,
+                                          ),
                                         ),
-                                      ),
-                                      childWhenDragging: Opacity(
-                                        opacity: 0.4,
+                                        childWhenDragging: Opacity(
+                                          opacity: 0.4,
+                                          child: _buildPuzzlePiece(data),
+                                        ),
                                         child: _buildPuzzlePiece(data),
-                                      ),
-                                      child: _buildPuzzlePiece(data),
-                                    );
-                                  }).toList(),
+                                      );
+                                    }).toList(),
+                              ),
                             ),
                   ),
                 ],
@@ -376,7 +550,7 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
         boxShadow: [
           if (isDragging)
             BoxShadow(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black,
               blurRadius: 8,
               offset: const Offset(4, 4),
             ),
@@ -387,14 +561,11 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
         children: [
           // Jika ada image_url dari Firebase, bisa tampilkan gambar mini di sini:
           // data['image_url'] != null ? Image.network(data['image_url'], width: 24) : Container(),
-          const Icon(Icons.accessibility_new, color: Colors.white, size: 18),
-          const SizedBox(width: 8),
+          Icon(Icons.accessibility_new, color: Colors.white, size: 17.sp),
+          Gap(10.sp),
           Text(
             data['nama'],
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
+            style: GoogleFonts.poppins(fontSize: 13.5.sp, color: Colors.white),
           ),
         ],
       ),

@@ -5,7 +5,7 @@ import 'package:ndialog/ndialog.dart';
 import 'package:sanak_app/functions/formatTgl.dart';
 
 CollectionReference akendpab = FirebaseFirestore.instance.collection(
-  "score_tebak_gerakans",
+  "score_tebak_gerakan",
 );
 
 Future<void> simpanScoreTebakGerakan(

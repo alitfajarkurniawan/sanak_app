@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hexcolor/hexcolor.dart';
+import 'package:sanak_app/page/belajarPage.dart';
+import 'package:sanak_app/page/checkInPage.dart';
 import 'package:sanak_app/page/listGamePage.dart';
 import 'package:sanak_app/page/profilPage.dart';
 import 'package:sanak_app/widgets/cartoonBUttonV2.dart';
@@ -25,7 +27,7 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
       'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea';
 
   String? _avatarBase64;
-
+  String? asalsekolah;
   @override
   void initState() {
     super.initState();
@@ -40,10 +42,11 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
     final String? xnama = prefs.getString('nama');
     final String? xiddoc = prefs.getString('iddoc');
     final String? xurlavatr = prefs.getString('urlavatar');
+    final String? xsekolah = prefs.getString('sekolah');
     setState(() {
       // uid = xuid.toString();
       nama = xnama.toString();
-
+      asalsekolah = xsekolah;
       _avatarUrl =
           xurlavatr ??
           "https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea";
@@ -151,7 +154,18 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                     linefontcolor: Color(0xFF0D47A1),
                   ),
                   CartoonButtonV2(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (context) => BelajarPage(
+                                nama: widget.nama,
+                                asalsekolah: asalsekolah!,
+                              ),
+                        ),
+                      );
+                    },
                     title: "Belajar Sholat",
                     icon: Icons.water_drop,
                     color1: HexColor("#f9a87b"),
@@ -160,7 +174,18 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                     linefontcolor: Color(0xFFF57C00),
                   ),
                   CartoonButtonV2(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (context) => CheckInSholatPage(
+                                nama: widget.nama,
+                                asalsekolah: asalsekolah!,
+                              ),
+                        ),
+                      );
+                    },
                     title: "Check In Sholat",
                     icon: Icons.check_box,
                     color1: HexColor("#FFE53B"),
@@ -180,7 +205,11 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => ListGamePage(nama: widget.nama),
+                          builder:
+                              (context) => ListGamePage(
+                                nama: widget.nama,
+                                asalsekolah: asalsekolah!,
+                              ),
                         ),
                       );
                     },

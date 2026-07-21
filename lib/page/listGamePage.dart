@@ -13,7 +13,12 @@ import 'package:sizer/sizer.dart';
 
 class ListGamePage extends StatefulWidget {
   final String nama;
-  const ListGamePage({super.key, required this.nama});
+  final String asalsekolah;
+  const ListGamePage({
+    super.key,
+    required this.nama,
+    required this.asalsekolah,
+  });
 
   @override
   State<ListGamePage> createState() => _ListGamePageState();
@@ -104,7 +109,11 @@ class _ListGamePageState extends State<ListGamePage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => GamePilihGerakanPage(),
+                          builder:
+                              (context) => GamePilihGerakanPage(
+                                nama: widget.nama,
+                                asalsekolah: widget.asalsekolah,
+                              ),
                         ),
                       );
                     },
@@ -120,7 +129,11 @@ class _ListGamePageState extends State<ListGamePage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => GamePuzzleRukunPagev2(),
+                          builder:
+                              (context) => GamePuzzleRukunPagev2(
+                                nama: widget.nama,
+                                asalsekolah: widget.asalsekolah,
+                              ),
                         ),
                       );
                     },
@@ -136,7 +149,11 @@ class _ListGamePageState extends State<ListGamePage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => GameTebakBacaanPage(),
+                          builder:
+                              (context) => GameTebakBacaanPage(
+                                nama: widget.nama,
+                                asalsekolah: widget.asalsekolah,
+                              ),
                         ),
                       );
                     },

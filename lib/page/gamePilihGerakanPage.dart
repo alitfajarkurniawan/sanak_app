@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hexcolor/hexcolor.dart';
+import 'package:line_icons/line_icons.dart';
 import 'package:sanak_app/functions/getSoalTebakGambar.dart';
 import 'package:sanak_app/widgets/containerGamePilih.dart';
 import 'package:sanak_app/widgets/containerJawabanGamePilih.dart';
@@ -16,8 +17,13 @@ import 'package:sanak_app/widgets/timerGame.dart';
 import 'package:sizer/sizer.dart';
 
 class GamePilihGerakanPage extends StatefulWidget {
-  const GamePilihGerakanPage({super.key});
-
+  const GamePilihGerakanPage({
+    super.key,
+    required this.nama,
+    required this.asalsekolah,
+  });
+  final String nama;
+  final String asalsekolah;
   @override
   State<GamePilihGerakanPage> createState() => _GamePilihGerakanPageState();
 }
@@ -233,9 +239,9 @@ class _GamePilihGerakanPageState extends State<GamePilihGerakanPage> {
         () {
           stopTimer();
         },
-        "asalSekolah",
+        widget.asalsekolah,
         "idSiswa",
-        "namaSiswa",
+        widget.nama,
         scorex,
       );
       // dialogInfoAkhir(context, Icons.emoji_emotions, "", () {
@@ -269,10 +275,10 @@ class _GamePilihGerakanPageState extends State<GamePilihGerakanPage> {
                       children: [
                         CircleAvatar(
                           radius: 20.sp,
-                          backgroundColor: Colors.white,
+                          backgroundColor: Colors.deepOrange[100],
                           child: Icon(
-                            Icons.account_circle_outlined,
-                            size: 30.sp,
+                            LineIcons.child,
+                            size: 25.sp,
                             color: Colors.orangeAccent,
                           ),
                         ),
@@ -288,13 +294,16 @@ class _GamePilihGerakanPageState extends State<GamePilihGerakanPage> {
                             ),
                             child: Column(
                               children: [
-                                Text(
-                                  "Naka - Level 1",
-                                  style: GoogleFonts.exo(
-                                    textStyle: TextStyle(
-                                      fontSize: 15.sp,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
+                                Container(
+                                  padding: EdgeInsets.all(7.sp),
+                                  child: Text(
+                                    widget.nama.toString().toUpperCase(),
+                                    style: GoogleFonts.baloo2(
+                                      textStyle: TextStyle(
+                                        fontSize: 15.sp,
+                                        color: Colors.white,
+                                        // fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),

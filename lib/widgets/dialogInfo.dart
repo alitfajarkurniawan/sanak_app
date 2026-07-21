@@ -33,7 +33,7 @@ void dialogInfo(
             },
             child: Text(
               "OK",
-              style: GoogleFonts.poppins(fontSize: 12.sp, color: Colors.black),
+              style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.black),
             ),
           ),
         ],
