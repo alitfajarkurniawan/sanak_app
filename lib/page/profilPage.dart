@@ -1,7 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:sanak_app/functions/updateLinkPP.dart';
+import 'package:sanak_app/page/cekLoginPage.dart';
+import 'package:sanak_app/widgets/dialogInfo.dart';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,6 +39,13 @@ class _ProfilPageState extends State<ProfilPage> {
   bool _isFetching = false;
   String? _avatarBase64;
   String iddoc = "";
+  int? _highestScore;
+  int? _jumlahPercobaan;
+  bool _isLoadingScore = false;
+  int? _highestScorePuzzle;
+  int? _jumlahPercobaanPuzzle;
+  int? _levelTertinggiPuzzle;
+  bool _isLoadingScorePuzzle = false;
   final ImagePicker _picker = ImagePicker();
   String _avatarUrl =
       'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea';
@@ -60,6 +71,52 @@ class _ProfilPageState extends State<ProfilPage> {
     getPref();
   }
 
+  Future<void> _fetchHighestScore() async {
+    setState(() => _isLoadingScore = true);
+    final query = FirebaseFirestore.instance
+        .collection('score_tebak_gerakan')
+        .where('id_siswa', isEqualTo: iddoc);
+
+    final snapshot =
+        await query.orderBy('score', descending: true).limit(1).get();
+    final countSnapshot = await query.count().get();
+    if (!mounted) return;
+    setState(() {
+      _highestScore =
+          snapshot.docs.isNotEmpty
+              ? (snapshot.docs.first.get('score') as num).toInt()
+              : 0;
+      _jumlahPercobaan = countSnapshot.count ?? 0;
+      _isLoadingScore = false;
+    });
+  }
+
+  Future<void> _fetchHighestScorePuzzle() async {
+    setState(() => _isLoadingScorePuzzle = true);
+    final query = FirebaseFirestore.instance
+        .collection('score_puzzles')
+        .where('idsiswa', isEqualTo: iddoc);
+
+    final snapshot =
+        await query.orderBy('nilai_score', descending: true).limit(1).get();
+    final countSnapshot = await query.count().get();
+    if (!mounted) return;
+    setState(() {
+      _highestScorePuzzle =
+          snapshot.docs.isNotEmpty
+              ? (snapshot.docs.first.get('nilai_score') as num).toInt()
+              : 0;
+      _levelTertinggiPuzzle =
+          snapshot.docs.isNotEmpty
+              ? (snapshot.docs.first.get('level_terakhir_berhasil_selesai')
+                      as num)
+                  .toInt()
+              : 0;
+      _jumlahPercobaanPuzzle = countSnapshot.count ?? 0;
+      _isLoadingScorePuzzle = false;
+    });
+  }
+
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(
       context,
@@ -79,7 +136,7 @@ class _ProfilPageState extends State<ProfilPage> {
     final String? xnama = prefs.getString('nama');
     final String? xumur = prefs.getString('umur');
     final String? xsekolah = prefs.getString('sekolah');
-    final String? xurlavatr = prefs.getString('urlavatar');
+    final String? xurlavatr = prefs.getString('avatarUrl');
     final String? xurlavatarBase64 = prefs.getString('urlavatar_base64');
     final String? xgender = prefs.getString('gender');
     final String? xidOrtu = prefs.getString('idOrtu');
@@ -95,7 +152,10 @@ class _ProfilPageState extends State<ProfilPage> {
           xurlavatr ??
           "https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea";
       iddoc = xiddoc ?? "";
+      // print(iddoc);
     });
+    _fetchHighestScore();
+    _fetchHighestScorePuzzle();
   }
 
   @override
@@ -380,6 +440,40 @@ class _ProfilPageState extends State<ProfilPage> {
                         value == null || value.trim().isEmpty ? '' : null,
               ),
             ),
+            Gap(15.sp),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blueAccent,
+              ),
+              onPressed: () {
+                dialogInfo(
+                  context,
+                  IconsaxPlusBold.message_question,
+                  "Log Out Akan Mengakibatkan Progres Anda Terhapus, Tetap Keluar?",
+                  () async {
+                    SharedPreferences preferences =
+                        await SharedPreferences.getInstance();
+                    await preferences.clear();
+
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (context) => CekLoginPage()),
+                    );
+                  },
+                  Colors.orangeAccent,
+                );
+              },
+              child: Text(
+                "Log Out",
+                style: GoogleFonts.ubuntu(
+                  textStyle: TextStyle(
+                    fontSize: 13.sp,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -445,8 +539,9 @@ class _ProfilPageState extends State<ProfilPage> {
             iconColor: const Color(0xFFBA7517),
             bgColor: _starBg,
             borderColor: _starBorder,
-            value: '12',
-            label: 'Bintang',
+            value: _isLoadingScore ? '...' : '${_highestScore ?? 0}',
+            label: 'Skor Tebak Gerakan',
+            labe2: 'dengan $_jumlahPercobaan percobaan',
           ),
         ),
         const SizedBox(width: 10),
@@ -456,8 +551,11 @@ class _ProfilPageState extends State<ProfilPage> {
             iconColor: _labelAge,
             bgColor: _levelBg,
             borderColor: _levelBorder,
-            value: 'Pemula',
-            label: 'Level',
+            value:
+                _isLoadingScorePuzzle ? '...' : '${_highestScorePuzzle ?? 0}',
+            label: 'Skor Tertinggi Susun Puzzle',
+            labe2: 'dengan $_jumlahPercobaanPuzzle percobaan',
+            labe3: 'Level Tertinggi $_levelTertinggiPuzzle',
           ),
         ),
       ],
@@ -471,6 +569,8 @@ class _ProfilPageState extends State<ProfilPage> {
     required Color borderColor,
     required String value,
     required String label,
+    required String labe2,
+    String? labe3,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -488,6 +588,9 @@ class _ProfilPageState extends State<ProfilPage> {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           Text(label, style: TextStyle(fontSize: 11, color: iconColor)),
+          Text(labe2, style: TextStyle(fontSize: 11, color: iconColor)),
+          if (labe3 != null)
+            Text(labe3, style: TextStyle(fontSize: 11, color: iconColor)),
         ],
       ),
     );

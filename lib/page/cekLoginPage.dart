@@ -1,12 +1,12 @@
+import 'dart:io';
+
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
-import 'package:sanak_app/functions/addUserAnak.dart';
 import 'package:sanak_app/page/berandaPageV2.dart';
-import 'package:sanak_app/page/pilihKarakterPage.dart';
-import 'package:sanak_app/widgets/dialogPilihSekolah.dart';
-import 'package:sanak_app/widgets/inputFIeldV1.dart';
+import 'package:sanak_app/page/enteringPage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
 
@@ -28,10 +28,8 @@ class _CekLoginPageState extends State<CekLoginPage> {
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-    Future.delayed(const Duration(seconds: 5)).then((val) {
-      // Your logic here
-      getPref();
-    });
+    getPref();
+    // checkAndroidApi();
   }
 
   @override
@@ -40,6 +38,16 @@ class _CekLoginPageState extends State<CekLoginPage> {
 
     super.dispose();
   }
+
+  // void checkAndroidApi() async {
+  //   if (Platform.isAndroid) {
+  //     DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+  //     AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+
+  //     int apiLevel = androidInfo.version.sdkInt; // e.g., 34, 35, 36
+  //     print('Android API Level: $apiLevel');
+  //   }
+  // }
 
   void getPref() async {
     // loading();
@@ -51,6 +59,10 @@ class _CekLoginPageState extends State<CekLoginPage> {
       // ctrname.text = xname.toString();
       if (xname.toString() == 'null') {
         logedin = false;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => Enteringpage()),
+        );
       } else {
         logedin = true;
         Navigator.pushReplacement(

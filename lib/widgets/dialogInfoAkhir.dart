@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:lottie/lottie.dart';
-import 'package:ndialog/ndialog.dart';
 import 'package:sanak_app/functions/megsnackbar.dart';
 import 'package:sanak_app/functions/simpanScoreTebakGerakan.dart';
 import 'package:sanak_app/page/listGamePage.dart';
-import 'package:sanak_app/widgets/dialogInfo.dart';
 import 'package:sanak_app/widgets/dialogLoading.dart';
 import 'package:sizer/sizer.dart';
 
@@ -108,6 +104,7 @@ void dialogInfoAkhir(
                                     (context) => ListGamePage(
                                       nama: namaSiswa,
                                       asalsekolah: asalSekolah,
+                                      idsiswa: idSiswa,
                                     ),
                               ),
                             );

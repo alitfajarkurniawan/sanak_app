@@ -1,9 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flame_audio/flame_audio.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:line_icons/line_icons.dart';
+import 'package:sanak_app/functions/appSettings.dart';
+import 'package:sanak_app/functions/appAudio.dart';
 import 'package:sizer/sizer.dart';
 
 class SoalSholat {
@@ -37,14 +41,26 @@ class GameTebakBacaanPage extends StatefulWidget {
 class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
   final AudioPlayer _audioPlayer = AudioPlayer();
 
+  static const String _takbirUrl =
+      'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/audiorukun%2Ftakbiratul_ihram.mp3?alt=media&token=891039b9-ec70-44f8-8fdd-45fcb624130f';
+  static const String _rukukUrl =
+      'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/audiorukun%2Frukuk.mp3?alt=media&token=f2ee8022-18d9-46cd-a519-0610a306a4e6';
+  static const String _itidalUrl =
+      'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/audiorukun%2Fsamiallah.mp3?alt=media&token=3277ab8f-deb1-4947-959f-2f86e30bdf91';
+  static const String _sujudUrl =
+      'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/audiorukun%2Fsujud.mp3?alt=media&token=448d00ef-bc3e-44b1-884e-f4eb3570465d';
+  static const String _dudukAntaraDuaSujudUrl =
+      'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/audiorukun%2Frabbirfrli.mp3?alt=media&token=5f84f335-881a-41ac-b8e8-1a850a6dbdc5';
+
   // Game States
   int _score = 0;
   int _lives = 3; // Tantangan: Anak punya 3 nyawa
   int _currentIndex = 0;
-  int _timerSeconds = 15; // Tantangan: Waktu per soal 15 detik
-  Timer? _timer;
   String? _selectedAudioPath;
   bool _isAnswered = false;
+  bool _isAudioLoading = false;
+  String? _loadingAudioPath;
+  bool _isFinalizingResult = false;
 
   // Bank Soal
   final List<SoalSholat> _daftarSoal = [
@@ -52,21 +68,55 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
       rukun: 'Takbiratul Ihram',
       gambarGerakan:
           'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/3.png?alt=media&token=2cf35a5a-2aff-4523-ad17-36f3f056b0d0',
-      audioBenarPath: 'audio/takbir.mp3',
+      audioBenarPath: _takbirUrl,
       pilihanAudio: [
-        {'id': 'A', 'path': 'audio/rukuk.mp3'},
-        {'id': 'B', 'path': 'audio/takbir.mp3'}, // Jawaban Benar
-        {'id': 'C', 'path': 'audio/sujud.mp3'},
+        {'id': 'A', 'path': _rukukUrl, 'benar': 'false'},
+        {'id': 'B', 'path': _takbirUrl, 'benar': 'true'}, // Jawaban Benar
+        {'id': 'C', 'path': _sujudUrl, 'benar': 'false'},
       ],
     ),
     SoalSholat(
       rukun: 'Rukuk',
-      gambarGerakan: 'assets/images/rukuk.png',
-      audioBenarPath: 'audio/rukuk.mp3',
+      gambarGerakan:
+          'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/5.png?alt=media&token=0de611ac-6e7b-4bfa-97b1-4599bd3d5551',
+      audioBenarPath: _rukukUrl,
       pilihanAudio: [
-        {'id': 'A', 'path': 'audio/rukuk.mp3'}, // Jawaban Benar
-        {'id': 'B', 'path': 'audio/itidal.mp3'},
-        {'id': 'C', 'path': 'audio/sujud.mp3'},
+        {'id': 'A', 'path': _rukukUrl, 'benar': 'true'}, // Jawaban Benar
+        {'id': 'B', 'path': _itidalUrl, 'benar': 'false'},
+        {'id': 'C', 'path': _sujudUrl, 'benar': 'false'},
+      ],
+    ),
+    SoalSholat(
+      rukun: 'Iktidal',
+      gambarGerakan:
+          'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/6.png?alt=media&token=5c1f70ff-4727-4b4b-a5ca-c1ade65fa30c',
+      audioBenarPath: _itidalUrl,
+      pilihanAudio: [
+        {'id': 'A', 'path': _sujudUrl, 'benar': 'false'},
+        {'id': 'B', 'path': _itidalUrl, 'benar': 'true'},
+        {'id': 'C', 'path': _rukukUrl, 'benar': 'false'},
+      ],
+    ),
+    SoalSholat(
+      rukun: 'Sujud',
+      gambarGerakan:
+          'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/7.png?alt=media&token=4b352f16-b045-400b-89f8-c8ad4a181ec1',
+      audioBenarPath: _sujudUrl,
+      pilihanAudio: [
+        {'id': 'A', 'path': _takbirUrl, 'benar': 'false'},
+        {'id': 'B', 'path': _dudukAntaraDuaSujudUrl, 'benar': 'false'},
+        {'id': 'C', 'path': _sujudUrl, 'benar': 'true'},
+      ],
+    ),
+    SoalSholat(
+      rukun: 'Duduk di antara dua sujud',
+      gambarGerakan:
+          'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/8.png?alt=media&token=5cd04729-410f-4aa1-a02a-f09e62460f77',
+      audioBenarPath: _dudukAntaraDuaSujudUrl,
+      pilihanAudio: [
+        {'id': 'A', 'path': _dudukAntaraDuaSujudUrl, 'benar': 'true'},
+        {'id': 'B', 'path': _itidalUrl, 'benar': 'false'},
+        {'id': 'C', 'path': _sujudUrl, 'benar': 'false'},
       ],
     ),
   ];
@@ -74,72 +124,173 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
   @override
   void initState() {
     super.initState();
+    AppAudio.register(_audioPlayer);
+    _stopBackgroundMusic();
     _mulaiLevel();
   }
 
+  Future<void> _stopBackgroundMusic() async {
+    try {
+      await FlameAudio.bgm.stop();
+    } catch (e) {
+      debugPrint('Gagal menghentikan musik latar: $e');
+    }
+  }
+
   void _mulaiLevel() {
-    _timerSeconds = 15;
     _isAnswered = false;
     _selectedAudioPath = null;
-    _startTimer();
+    _isAudioLoading = false;
+    _loadingAudioPath = null;
   }
 
-  void _startTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+  Future<void> _putarSuara(String path, {bool showLoading = false}) async {
+    final cleanedPath = path.trim();
+    if (cleanedPath.isEmpty) return;
+    if (!await AppSettings.isSoundEnabled()) return;
+
+    if (showLoading && _isAudioLoading) return;
+
+    if (showLoading && mounted) {
       setState(() {
-        if (_timerSeconds > 0) {
-          _timerSeconds--;
-        } else {
-          // Waktu habis = Salah / Kurang Nyawa
-          _timer?.cancel();
-          _kurangiNyawa("Waktu Habis! ⏰");
-        }
+        _isAudioLoading = true;
+        _loadingAudioPath = cleanedPath;
       });
-    });
+    }
+
+    try {
+      await _audioPlayer.stop();
+      final uri = Uri.tryParse(cleanedPath);
+      final isUrl =
+          uri != null && (uri.scheme == 'http' || uri.scheme == 'https');
+
+      if (isUrl) {
+        await _audioPlayer.play(UrlSource(cleanedPath));
+      } else {
+        await _audioPlayer.play(AssetSource(cleanedPath));
+      }
+    } catch (e) {
+      debugPrint('Gagal memutar suara: $e');
+    } finally {
+      if (showLoading && mounted) {
+        setState(() {
+          _isAudioLoading = false;
+          _loadingAudioPath = null;
+        });
+      }
+    }
   }
 
-  void _putarSuara(String path) async {
-    await _audioPlayer.stop();
-    // uncomment this
-    await _audioPlayer.play(UrlSource(path));
-  }
+  Future<void> _pilihJawaban(Map<String, String> jawaban) async {
+    if (_isAnswered || _isAudioLoading) return;
 
-  void _pilihJawaban(String path) {
-    if (_isAnswered) return;
-
-    _timer?.cancel();
+    final path = jawaban['path'] ?? '';
+    final isBenar = jawaban['benar'] == 'true';
     setState(() {
       _isAnswered = true;
       _selectedAudioPath = path;
 
-      if (path == _daftarSoal[_currentIndex].audioBenarPath) {
-        _score += 100 + (_timerSeconds * 5); // Bonus skor dari sisa waktu!
-        _putarSuara('audio/correct_effect.mp3'); // Efek suara hore/benar
-      } else {
-        _kurangiNyawa("Ups, Kurang Tepat! 😢");
+      if (isBenar) {
+        _score += 5;
       }
+    });
+
+    if (isBenar) {
+      _putarSuara('audio/correct_effect.mp3'); // Efek suara hore/benar
+    } else {
+      _putarSuara('audio/wrong_effect.mp3'); // Efek suara salah
+    }
+
+    await _showHasilJawabanDialog(isBenar: isBenar);
+
+    if (!mounted) return;
+    if (!isBenar) {
+      _kurangiNyawa();
+    } else {
+      if (_currentIndex >= _daftarSoal.length - 1) {
+        _finalizeScoreAndShowDialog();
+      }
+    }
+  }
+
+  Future<void> _saveFinalScore() async {
+    await FirebaseFirestore.instance.collection('score_tebak_bacaan').add({
+      'nama': widget.nama,
+      'asal_sekolah': widget.asalsekolah,
+      'score': _score,
+      'lives_tersisa': _lives,
+      'total_soal': _daftarSoal.length,
+      'created_at': FieldValue.serverTimestamp(),
     });
   }
 
-  void _kurangiNyawa(String alasan) {
+  Future<void> _finalizeScoreAndShowDialog() async {
+    if (_isFinalizingResult) return;
+    _isFinalizingResult = true;
+
+    try {
+      await _saveFinalScore();
+    } catch (e) {
+      debugPrint('Gagal menyimpan skor akhir: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Skor akhir gagal disimpan. Coba lagi nanti.'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    }
+
+    if (!mounted) return;
+    _gameOverDialog(
+      tercapai: true,
+      pesan: "Hebat! Kamu hafal semua bacaan Sholat! 🌟",
+    );
+    _isFinalizingResult = false;
+  }
+
+  Future<void> _showHasilJawabanDialog({required bool isBenar}) async {
+    final title = isBenar ? 'Benar! ✅' : 'Salah! ❌';
+    final pesan =
+        isBenar ? 'Jawaban tepat. Bintang +5 🌟' : 'Belum tepat. Bintang +0';
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(title, textAlign: TextAlign.center),
+          content: Text(
+            pesan,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16),
+          ),
+          actions: [
+            Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
+                child: const Text('OK', style: TextStyle(color: Colors.white)),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _kurangiNyawa() {
     _lives--;
-    _putarSuara('audio/wrong_effect.mp3'); // Efek suara salah
 
     if (_lives <= 0) {
       _gameOverDialog(
         tercapai: false,
         pesan: "Kesempatan kamu habis! Ayo coba belajar lagi.",
       );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(alasan),
-          backgroundColor: Colors.redAccent,
-          duration: const Duration(seconds: 1),
-        ),
-      );
-      _isAnswered = true; // Paksa lanjut ke soal berikutnya
     }
   }
 
@@ -150,10 +301,7 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
       });
       _mulaiLevel();
     } else {
-      _gameOverDialog(
-        tercapai: true,
-        pesan: "Hebat! Kamu hafal semua bacaan Sholat! 🌟",
-      );
+      _finalizeScoreAndShowDialog();
     }
   }
 
@@ -167,7 +315,6 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
   }
 
   void _gameOverDialog({required bool tercapai, required String pesan}) {
-    _timer?.cancel();
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -223,7 +370,7 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    AppAudio.unregister(_audioPlayer);
     _audioPlayer.dispose();
     super.dispose();
   }
@@ -307,24 +454,6 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
                     );
                   }),
                 ),
-                // Timer Detik
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _timerSeconds < 5 ? Colors.red : Colors.blue,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '⏰ $_timerSeconds s',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
                 Text(
                   '⭐ $_score',
                   style: const TextStyle(
@@ -349,7 +478,7 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
                   child: Column(
                     children: [
                       Text(
-                        'Bagaimana bacaan gerakan ini? 🤔',
+                        'Bagaimana bacaan gerakan ini?',
                         style: TextStyle(
                           fontSize: 18,
                           color: Colors.grey.shade700,
@@ -374,9 +503,68 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
                             color: Colors.grey.shade200,
                             borderRadius: BorderRadius.circular(15),
                           ),
-                          child: Image.network(
-                            soal.gambarGerakan,
-                            height: 20.h,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(15),
+                            child: Image.network(
+                              soal.gambarGerakan,
+                              height: 20.h,
+                              fit: BoxFit.cover,
+                              loadingBuilder: (
+                                context,
+                                child,
+                                loadingProgress,
+                              ) {
+                                if (loadingProgress == null) {
+                                  return child;
+                                }
+
+                                return Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 32,
+                                        height: 32,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 3,
+                                          color: Colors.amber.shade700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        'Memuat gambar...',
+                                        style: TextStyle(
+                                          color: Colors.grey.shade700,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              errorBuilder: (context, error, stackTrace) {
+                                return Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.broken_image_outlined,
+                                        color: Colors.grey.shade600,
+                                        size: 42,
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'Gambar gagal dimuat',
+                                        style: TextStyle(
+                                          color: Colors.grey.shade700,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                         ),
                       ),
@@ -389,7 +577,7 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
 
             // OPSI JAWABAN: Berupa Tombol Suara (Speaker)
             const Text(
-              'Dengarkan & Pilih Suara yang Benar 👇',
+              'Dengarkan & Pilih Suara yang Benar',
               textAlign: TextAlign.center,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
@@ -398,7 +586,7 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children:
                   soal.pilihanAudio.map((audio) {
-                    bool isCorrectPath = audio['path'] == soal.audioBenarPath;
+                    bool isCorrectPath = audio['benar'] == 'true';
                     bool isSelectedMe = _selectedAudioPath == audio['path'];
 
                     Color buttonBg = Colors.white;
@@ -422,15 +610,32 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
                               width: 3,
                             ),
                           ),
-                          onPressed: () => _putarSuara(audio['path']!),
-                          child: Icon(
-                            Icons.volume_up,
-                            size: 40,
-                            color:
-                                buttonBg == Colors.white
-                                    ? Colors.amber.shade800
-                                    : Colors.white,
-                          ),
+                          onPressed:
+                              _isAudioLoading
+                                  ? null
+                                  : () => _putarSuara(
+                                    audio['path']!,
+                                    showLoading: true,
+                                  ),
+                          child:
+                              (_isAudioLoading &&
+                                      _loadingAudioPath == audio['path'])
+                                  ? const SizedBox(
+                                    width: 32,
+                                    height: 32,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 3,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                  : Icon(
+                                    Icons.volume_up,
+                                    size: 40,
+                                    color:
+                                        buttonBg == Colors.white
+                                            ? Colors.amber.shade800
+                                            : Colors.white,
+                                  ),
                         ),
                         const SizedBox(height: 8),
                         // Tombol Kunci untuk Memilih
@@ -442,9 +647,9 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
                             ),
                           ),
                           onPressed:
-                              _isAnswered
+                              (_isAnswered || _isAudioLoading)
                                   ? null
-                                  : () => _pilihJawaban(audio['path']!),
+                                  : () => _pilihJawaban(audio),
                           child: Text(
                             'Pilih ${audio['id']}',
                             style: const TextStyle(color: Colors.white),
@@ -467,7 +672,7 @@ class _GameTebakBacaanPageState extends State<GameTebakBacaanPage> {
                     borderRadius: BorderRadius.circular(15),
                   ),
                 ),
-                onPressed: _nextSoal,
+                onPressed: _isAudioLoading ? null : _nextSoal,
                 child: const Text(
                   'Lanjut Petualangan! ➡️',
                   style: TextStyle(fontSize: 18, color: Colors.white),

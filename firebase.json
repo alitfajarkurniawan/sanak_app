@@ -1,1 +1,39 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"sanak-app","appId":"1:1033459079073:android:7cd45f245c4bf16c5ddde0","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"sanak-app","configurations":{"android":"1:1033459079073:android:7cd45f245c4bf16c5ddde0","ios":"1:1033459079073:ios:cb389d3dd89de8c75ddde0","macos":"1:1033459079073:ios:cb389d3dd89de8c75ddde0","web":"1:1033459079073:web:ad1ee916f5d3fcc55ddde0","windows":"1:1033459079073:web:18e6775ac5e09dec5ddde0"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "sanak-app",
+          "appId": "1:1033459079073:android:7cd45f245c4bf16c5ddde0",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "sanak-app",
+          "configurations": {
+            "android": "1:1033459079073:android:7cd45f245c4bf16c5ddde0",
+            "ios": "1:1033459079073:ios:cb389d3dd89de8c75ddde0",
+            "macos": "1:1033459079073:ios:cb389d3dd89de8c75ddde0",
+            "web": "1:1033459079073:web:ad1ee916f5d3fcc55ddde0",
+            "windows": "1:1033459079073:web:18e6775ac5e09dec5ddde0"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

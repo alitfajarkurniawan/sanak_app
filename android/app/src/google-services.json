@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1033459079073",
+    "project_id": "sanak-app",
+    "storage_bucket": "sanak-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1033459079073:android:7cd45f245c4bf16c5ddde0",
+        "android_client_info": {
+          "package_name": "com.example.sanak_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUz9n4gO4F8SQSW-04ZrZQNePxSwfYCuA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1033459079073:android:de55fd98413ba87d5ddde0",
+        "android_client_info": {
+          "package_name": "com.sanak.sanak_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUz9n4gO4F8SQSW-04ZrZQNePxSwfYCuA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

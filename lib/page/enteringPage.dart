@@ -538,29 +538,26 @@ class _EnteringpageState extends State<Enteringpage> {
                         child: ScaleTransition(scale: animation, child: child),
                       );
                     },
-                    child:
-                        _isProfilDialogOpen
-                            ? const SizedBox(
-                              key: ValueKey('hidden_start_button'),
-                            )
-                            : Column(
-                              key: const ValueKey('visible_start_button'),
-                              children: [
-                                SizedBox(height: 1.9.h),
+                    child: _isProfilDialogOpen
+                        ? const SizedBox(key: ValueKey('hidden_start_button'))
+                        : Column(
+                            key: const ValueKey('visible_start_button'),
+                            children: [
+                              SizedBox(height: 1.9.h),
 
-                                SizedBox(
-                                  width: 74.w,
-                                  height: 8.h,
-                                  child: _buildPrimaryButton(
-                                    text: 'Ayo, Mulai Belajar!',
-                                    icon: Icons.play_arrow_rounded,
-                                    onTap: _showDialogProfil,
-                                  ),
+                              SizedBox(
+                                width: 74.w,
+                                height: 8.h,
+                                child: _buildPrimaryButton(
+                                  text: 'Ayo, Mulai Belajar!',
+                                  icon: Icons.play_arrow_rounded,
+                                  onTap: _showDialogProfil,
                                 ),
+                              ),
 
-                                SizedBox(height: 1.5.h),
-                              ],
-                            ),
+                              SizedBox(height: 1.5.h),
+                            ],
+                          ),
                   ),
                 ],
               ),

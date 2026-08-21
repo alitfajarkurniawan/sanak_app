@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hexcolor/hexcolor.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:line_icons/line_icons.dart';
 import 'package:ndialog/ndialog.dart';
 import 'package:sanak_app/page/listGamePage.dart';
@@ -13,9 +14,11 @@ class GamePuzzleRukunPagev2 extends StatefulWidget {
     super.key,
     required this.nama,
     required this.asalsekolah,
+    required this.idsiswa,
   });
   final String nama;
   final String asalsekolah;
+  final String idsiswa;
 
   @override
   State<GamePuzzleRukunPagev2> createState() => _GamePuzzleRukunPagev2State();
@@ -32,6 +35,7 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
   int nyawa = 3;
   int level = 1;
   bool _scoreSudahDisimpan = false;
+  bool _hasShownCompletionDialog = false;
 
   Future<void> _simpanScorePuzzle({
     required bool berhasil,
@@ -51,6 +55,7 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
       'jumlah_nyawa_kesempatan_saat_selesai': nyawa,
       'status': berhasil ? 'berhasil menyelesaikan' : 'belum berhasil',
       'terakhir_update': FieldValue.serverTimestamp(),
+      'idsiswa': widget.idsiswa,
     });
   }
 
@@ -85,6 +90,77 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
         _slots = {};
       });
     }
+  }
+
+  Future<void> _showGameCompletedDialog() async {
+    if (_hasShownCompletionDialog || !mounted) return;
+    _hasShownCompletionDialog = true;
+
+    await Dialog(
+      backgroundColor: Colors.white,
+      child: Container(
+        padding: EdgeInsets.all(16.sp),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.emoji_events_outlined,
+              size: 38.sp,
+              color: Colors.deepOrange,
+            ),
+            Gap(12.sp),
+            Text(
+              'Selamat! Game berhasil ditamatkan',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.ubuntu(
+                textStyle: TextStyle(
+                  fontSize: 16.sp,
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            Gap(10.sp),
+            Text(
+              'Score: $scorex\nLevel: $level\nSisa nyawa: $nyawa',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.ubuntu(
+                textStyle: TextStyle(fontSize: 15.sp, color: Colors.black87),
+              ),
+            ),
+            Gap(18.sp),
+            ElevatedButton(
+              onPressed: () async {
+                await _simpanScorePuzzle(berhasil: true, levelTersimpan: level);
+                if (!mounted) return;
+                Navigator.pop(context);
+                await Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (context) => ListGamePage(
+                          nama: widget.nama,
+                          asalsekolah: widget.asalsekolah,
+                          idsiswa: widget.idsiswa,
+                        ),
+                  ),
+                );
+              },
+              child: Text(
+                'Simpan Score',
+                style: GoogleFonts.ubuntu(
+                  textStyle: TextStyle(
+                    fontSize: 14.sp,
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ).show(context);
   }
 
   Future<void> kurangNyawa() async {
@@ -135,6 +211,7 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                           (context) => ListGamePage(
                             nama: widget.nama,
                             asalsekolah: widget.asalsekolah,
+                            idsiswa: widget.idsiswa,
                           ),
                     ),
                   );
@@ -411,7 +488,8 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                                   // const SizedBox(width: 15),
                                   Gap(12.sp),
                                   CircleAvatar(
-                                    backgroundColor: Colors.teal,
+                                    radius: 18.sp,
+                                    backgroundColor: Colors.deepOrange[400],
                                     child: Text(
                                       '$targetId',
                                       style: GoogleFonts.ubuntu(
@@ -427,9 +505,9 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                                   Text(
                                     currentPlacedData != null
                                         ? currentPlacedData['nama']
-                                        : 'Tarik rukun ke-$targetId ke sini',
+                                        : 'Tarik Rukun ke-$targetId ke sini',
                                     style: GoogleFonts.ubuntu(
-                                      fontSize: 13.sp,
+                                      fontSize: 15.sp,
                                       textStyle: TextStyle(
                                         // fontWeight: FontWeight.bold,
                                         color:
@@ -479,11 +557,15 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
                                 ElevatedButton(
                                   onPressed: () async {
                                     if (level == 6) {
-                                      await _simpanScorePuzzle(
-                                        berhasil: true,
-                                        levelTersimpan: level,
-                                      );
+                                      await _showGameCompletedDialog();
+                                      return;
                                     }
+                                    // if (level == 6) {
+                                    //   await _simpanScorePuzzle(
+                                    //     berhasil: true,
+                                    //     levelTersimpan: level,
+                                    //   );
+                                    // }
                                     _resetGame(true);
                                     level++;
                                   },
@@ -565,7 +647,7 @@ class _GamePuzzleRukunPagev2State extends State<GamePuzzleRukunPagev2> {
           Gap(10.sp),
           Text(
             data['nama'],
-            style: GoogleFonts.poppins(fontSize: 13.5.sp, color: Colors.white),
+            style: GoogleFonts.poppins(fontSize: 15.sp, color: Colors.white),
           ),
         ],
       ),

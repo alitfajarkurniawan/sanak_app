@@ -13,13 +13,24 @@ Future<String> addUserAnak(
   String idOrtu,
   BuildContext context,
 ) async {
-  final value = await conf.add({
+  final documentReference =
+      FirebaseFirestore.instance.collection('user_anak').doc();
+
+  final docId = documentReference.id;
+  conf.doc(docId).set({
+    'docname': docId,
     'name': nama,
     'age': umur,
     'sekolah': sekolah,
     'avatarUrl': urlavatar,
     'gender': gender,
     'parentId': idOrtu,
+    'progres_wudhuk': 0,
+    'progres_sholat': 0,
+    'progres_tebakgambar': [],
+    'progres_susunpuz': [],
+    'progres_bacaan': [],
+    'progres_mengikuti': [],
   });
 
   final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -29,7 +40,10 @@ Future<String> addUserAnak(
   prefs.setString('urlavatar', urlavatar);
   prefs.setString('gender', gender);
   prefs.setString('idOrtu', idOrtu);
-  prefs.setString('iddoc', value.id);
+  prefs.setString('iddoc', docId);
 
-  return value.id.isNotEmpty ? value.id : "";
+  return docId.isNotEmpty ? docId : "";
 }
+
+  // return value.id.isNotEmpty ? value.id : "";
+

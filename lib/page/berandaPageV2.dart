@@ -1,14 +1,19 @@
 import 'dart:convert';
 
-import 'package:flame_audio/flame_audio.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hexcolor/hexcolor.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:sanak_app/page/belajarPage.dart';
+import 'package:sanak_app/page/belajarWudhuPage.dart';
 import 'package:sanak_app/page/checkInPage.dart';
 import 'package:sanak_app/page/listGamePage.dart';
 import 'package:sanak_app/page/profilPage.dart';
+import 'package:sanak_app/page/pengaturanPage.dart';
+import 'package:sanak_app/functions/appSettings.dart';
+import 'package:sanak_app/functions/appAudio.dart';
 import 'package:sanak_app/widgets/cartoonBUttonV2.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
@@ -23,16 +28,25 @@ class BerandaPageV2 extends StatefulWidget {
 
 class _BerandaPageV2State extends State<BerandaPageV2> {
   bool isMuted = false;
-  String _avatarUrl =
-      'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea';
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  // String _avatarUrl =
+  //     'https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea';
+  String _avatarUrl = '';
 
   String? _avatarBase64;
   String? asalsekolah;
+  String? idsiswa;
   @override
   void initState() {
     super.initState();
-    _startBackgroundMusic();
+    AppAudio.register(_audioPlayer);
+    _initializeAudio();
     getPref();
+  }
+
+  Future<void> _initializeAudio() async {
+    isMuted = !(await AppSettings.isSoundEnabled());
+    if (!isMuted) await _startBackgroundMusic();
   }
 
   void getPref() async {
@@ -43,27 +57,45 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
     final String? xiddoc = prefs.getString('iddoc');
     final String? xurlavatr = prefs.getString('urlavatar');
     final String? xsekolah = prefs.getString('sekolah');
+
     setState(() {
       // uid = xuid.toString();
       nama = xnama.toString();
       asalsekolah = xsekolah;
-      _avatarUrl =
-          xurlavatr ??
-          "https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea";
+      idsiswa = xiddoc;
+      // _avatarUrl =
+      //     xurlavatr ??
+      //     "https://firebasestorage.googleapis.com/v0/b/sanak-app.firebasestorage.app/o/1.png?alt=media&token=795123f6-f908-4e5b-872a-d677076093ea";
     });
   }
 
   Future<void> _startBackgroundMusic() async {
-    // Inisialisasi BGM
-    FlameAudio.bgm.initialize();
+    if (isMuted) return;
 
-    // Preload audio agar tidak ada delay saat diputar
-    await FlameAudio.audioCache.load('backsound.mp3');
-
-    // Putar musik secara looping
-    if (!isMuted) {
-      FlameAudio.bgm.play('backsound.mp3', volume: 20);
+    try {
+      await _audioPlayer.stop();
+      await _audioPlayer.play(AssetSource('audio/backsound.mp3'));
+      await _audioPlayer.setReleaseMode(ReleaseMode.loop);
+      await _audioPlayer.setVolume(0.2);
+    } catch (e) {
+      debugPrint('Gagal memutar background audio: $e');
     }
+  }
+
+  Future<void> _stopBackgroundMusic() async {
+    try {
+      await _audioPlayer.stop();
+    } catch (e) {
+      debugPrint('Gagal menghentikan background audio: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _stopBackgroundMusic();
+    AppAudio.unregister(_audioPlayer);
+    _audioPlayer.dispose();
+    super.dispose();
   }
 
   @override
@@ -89,7 +121,7 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
         ),
         child: Column(
           children: [
-            Gap(3.h),
+            // Gap(2.h),
             Flexible(
               flex: 1,
               child: Container(
@@ -100,29 +132,27 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                     SizedBox(
                       width: 10.w,
                       height: 5.h,
-                      child: ClipOval(
-                        child:
-                            _avatarUrl != null
-                                ? Image.network(
-                                  _avatarUrl!,
-                                  fit: BoxFit.cover,
-                                  width: 110,
-                                  height: 110,
-                                )
-                                : (_avatarBase64 != null
-                                    ? Image.memory(
-                                      base64Decode(_avatarBase64!),
-                                      fit: BoxFit.cover,
-                                      width: 110,
-                                      height: 110,
-                                    )
-                                    : Image.network(
-                                      _avatarUrl!,
-                                      fit: BoxFit.cover,
-                                      width: 110,
-                                      height: 110,
-                                    )),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15.sp),
+                          color: Colors.amber[600],
+                        ),
+                        child: Center(
+                          child: Text("👦", style: TextStyle(fontSize: 22.sp)),
+                        ),
                       ),
+                      // ClipOval(
+
+                      //   child: Text("👦", style: TextStyle(fontSize: 20.sp)),
+                      // _avatarUrl != null
+                      //     ? Image.network(
+                      //       _avatarUrl!,
+                      //       fit: BoxFit.cover,
+                      //       width: 110,
+                      //       height: 110,
+                      //     )
+                      //     : Text("👦"),
+                      // ),
                     ),
                     Gap(2.w),
                     Text(
@@ -145,7 +175,19 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
               child: Column(
                 children: [
                   CartoonButtonV2(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (context) => BelajarWudhuPage(
+                                nama: widget.nama,
+                                asalsekolah: asalsekolah!,
+                                idsiswa: idsiswa.toString(),
+                              ),
+                        ),
+                      );
+                    },
                     title: "Belajar Wudhu",
                     icon: Icons.water_drop,
                     color1: Color(0xFF4FC3F7),
@@ -162,6 +204,7 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                               (context) => BelajarPage(
                                 nama: widget.nama,
                                 asalsekolah: asalsekolah!,
+                                childId: idsiswa,
                               ),
                         ),
                       );
@@ -209,6 +252,7 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                               (context) => ListGamePage(
                                 nama: widget.nama,
                                 asalsekolah: asalsekolah!,
+                                idsiswa: idsiswa!,
                               ),
                         ),
                       );
@@ -221,15 +265,22 @@ class _BerandaPageV2State extends State<BerandaPageV2> {
                     linefontcolor: HexColor("#696eff"),
                   ),
 
-                  CartoonButtonV2(
-                    onPressed: () {},
-                    title: "Pengaturan",
-                    icon: Icons.settings,
-                    color1: HexColor("#018790"),
-                    color2: HexColor("#00B7B5"),
-                    linecolor: HexColor("#005461"),
-                    linefontcolor: HexColor("#005461"),
-                  ),
+                  // CartoonButtonV2(
+                  //   onPressed: () {
+                  //     Navigator.push(
+                  //       context,
+                  //       MaterialPageRoute(
+                  //         builder: (context) => const PengaturanPage(),
+                  //       ),
+                  //     );
+                  //   },
+                  //   title: "Pengaturan",
+                  //   icon: Icons.settings,
+                  //   color1: HexColor("#018790"),
+                  //   color2: HexColor("#00B7B5"),
+                  //   linecolor: HexColor("#005461"),
+                  //   linefontcolor: HexColor("#005461"),
+                  // ),
                   CartoonButtonV2(
                     onPressed: () {
                       Navigator.push(

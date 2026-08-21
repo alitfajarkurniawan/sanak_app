@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
-import 'package:flame_audio/flame_audio.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
@@ -14,6 +14,8 @@ import 'package:sanak_app/widgets/dialogBenarSalah.dart';
 import 'package:sanak_app/widgets/dialogInfoAkhir.dart';
 import 'package:sanak_app/widgets/dialogLoading.dart';
 import 'package:sanak_app/widgets/timerGame.dart';
+import 'package:sanak_app/functions/appSettings.dart';
+import 'package:sanak_app/functions/appAudio.dart';
 import 'package:sizer/sizer.dart';
 
 class GamePilihGerakanPage extends StatefulWidget {
@@ -21,9 +23,11 @@ class GamePilihGerakanPage extends StatefulWidget {
     super.key,
     required this.nama,
     required this.asalsekolah,
+    required this.idsiswa,
   });
   final String nama;
   final String asalsekolah;
+  final String idsiswa;
   @override
   State<GamePilihGerakanPage> createState() => _GamePilihGerakanPageState();
 }
@@ -40,29 +44,34 @@ class _GamePilihGerakanPageState extends State<GamePilihGerakanPage> {
 
   bool isMuted = false;
   bool startx = false;
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
   @override
   void initState() {
     super.initState();
-    // Force landscape mode when entering this page
+    AppAudio.register(_audioPlayer);
+    // Support both portrait and landscape for this page
     SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
     // getsoal();
   }
 
-  Future<void> startTickerENd() async {
-    // Inisialisasi BGM
-    // FlameAudio.initialize();
+  // Future<void> startTickerENd() async {
+  //   isMuted = !(await AppSettings.isSoundEnabled());
+  //   if (isMuted) return;
 
-    // Preload audio agar tidak ada delay saat diputar
-    await FlameAudio.audioCache.load('timeralend.mp3');
-
-    // Putar musik secara looping
-    if (!isMuted) {
-      FlameAudio.play('timeralend.mp3', volume: 100);
-    }
-  }
+  //   try {
+  //     await _audioPlayer.stop();
+  //     await _audioPlayer.play(AssetSource('audio/timeralend.mp3'));
+  //     await _audioPlayer.setReleaseMode(ReleaseMode.loop);
+  //   } catch (e) {
+  //     debugPrint('Gagal memutar audio timer: $e');
+  //   }
+  // }
 
   // Future<void> stopTickerEnd() async {
   //   // Inisialisasi BGM
@@ -82,7 +91,7 @@ class _GamePilihGerakanPageState extends State<GamePilihGerakanPage> {
         secondsDouble =
             _seconds / 10; // Assuming 20 seconds total for full progress
         if (_seconds == 6) {
-          startTickerENd(); // Mulai suara detik terakhir saat mencapai 9 detik
+          // startTickerENd(); // Mulai suara detik terakhir saat mencapai 9 detik
         } else if (_seconds >= 10) {
           // FlameAudio.stop(); // Hentikan suara detik terakhir saat waktu habis
           timer.cancel();
@@ -108,23 +117,44 @@ class _GamePilihGerakanPageState extends State<GamePilihGerakanPage> {
 
   void stopTimer() => _timer?.cancel();
 
+  Future<void> stopAudio() async {
+    try {
+      await _audioPlayer.stop();
+    } catch (e) {
+      debugPrint('Gagal menghentikan audio: $e');
+    }
+  }
+
   @override
   void dispose() {
-    // Reset to your default app orientation when leaving this page
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    _timer?.cancel(); // Crucial: Prevent memory leaks
+    // Reset to portrait-only when leaving this page
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+    _timer?.cancel();
+    stopAudio();
+    AppAudio.unregister(_audioPlayer);
+    _audioPlayer.dispose();
 
     super.dispose();
   }
 
-  Future<Uint8List?> downloadImageBytes(String url) async {
-    try {
-      final byteData = await NetworkAssetBundle(Uri.parse(url)).load(url);
-      return byteData.buffer.asUint8List();
-    } catch (e) {
-      debugPrint('Gagal unduh gambar: $e');
-      return null;
+  Future<String?> resolveImageUrl(String url) async {
+    final trimmedUrl = url.trim();
+    if (trimmedUrl.isEmpty) return null;
+
+    if (trimmedUrl.startsWith('gs://')) {
+      try {
+        final ref = FirebaseStorage.instance.refFromURL(trimmedUrl);
+        return await ref.getDownloadURL();
+      } catch (e) {
+        debugPrint('Gagal resolve URL storage: $e');
+        return null;
+      }
     }
+
+    return trimmedUrl;
   }
 
   void getsoal() async {
@@ -148,12 +178,15 @@ class _GamePilihGerakanPageState extends State<GamePilihGerakanPage> {
           // Download SEMUA gambar dalam soal ini secara parallel (bukan sequential)
           await Future.wait(
             jawaban.map((item) async {
-              final url = item['link_gambar']?.toString() ?? '';
+              final url =
+                  (item['link_gambar'] ?? item['linkGambar'] ?? '')
+                      .toString()
+                      .trim();
               if (url.isNotEmpty) {
                 try {
-                  final bytes = await downloadImageBytes(url);
-                  if (bytes != null) {
-                    item['imageBytes'] = bytes;
+                  final resolvedUrl = await resolveImageUrl(url);
+                  if (resolvedUrl != null) {
+                    item['resolvedLink'] = resolvedUrl;
                   }
                 } catch (e) {
                   debugPrint('Error downloading image: $e');
@@ -240,7 +273,7 @@ class _GamePilihGerakanPageState extends State<GamePilihGerakanPage> {
           stopTimer();
         },
         widget.asalsekolah,
-        "idSiswa",
+        widget.idsiswa,
         widget.nama,
         scorex,
       );
@@ -250,296 +283,318 @@ class _GamePilihGerakanPageState extends State<GamePilihGerakanPage> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage("assets/png/bggame1.png"),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
+  Widget _buildHeader(bool isLandscape) {
+    if (!startx) {
+      return const SizedBox.shrink();
+    }
+
+    if (isLandscape) {
+      return Container(
+        margin: EdgeInsets.only(left: 6.h),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Visibility(
-              visible: startx,
-              child: Container(
-                margin: EdgeInsets.only(left: 6.h),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 20.sp,
+                  backgroundColor: Colors.deepOrange[100],
+                  child: Icon(
+                    LineIcons.child,
+                    size: 25.sp,
+                    color: Colors.orangeAccent,
+                  ),
+                ),
+                Card(
+                  color: HexColor('#7A5648'),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15.sp),
+                  ),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.sp,
+                      vertical: 5.sp,
+                    ),
+                    child: Column(
                       children: [
-                        CircleAvatar(
-                          radius: 20.sp,
-                          backgroundColor: Colors.deepOrange[100],
-                          child: Icon(
-                            LineIcons.child,
-                            size: 25.sp,
-                            color: Colors.orangeAccent,
-                          ),
-                        ),
-                        Card(
-                          color: HexColor('#7A5648'),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15.sp),
-                          ),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10.sp,
-                              vertical: 5.sp,
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.all(7.sp),
-                                  child: Text(
-                                    widget.nama.toString().toUpperCase(),
-                                    style: GoogleFonts.baloo2(
-                                      textStyle: TextStyle(
-                                        fontSize: 15.sp,
-                                        color: Colors.white,
-                                        // fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                        Container(
+                          padding: EdgeInsets.all(7.sp),
+                          child: Text(
+                            widget.nama.toString().toUpperCase(),
+                            style: GoogleFonts.baloo2(
+                              textStyle: TextStyle(
+                                fontSize: 15.sp,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    buildCircularTimer(
-                      secondsDouble,
-                      _seconds++,
-                    ), // Contoh penggunaan widget timer
-                    Container(
-                      margin: EdgeInsets.only(right: 15.h),
-
-                      child: Card(
-                        color: HexColor('#7A5648'),
-                        child: Container(
-                          padding: EdgeInsets.all(10.sp),
-                          child: Row(
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // Icon(
-                                  //   Icons.star,
-                                  //   color: Colors.yellowAccent,
-                                  //   size: 22.sp,
-                                  // ),
-                                  Image.asset(
-                                    "assets/png/star.png",
-                                    // width: 1.w,
-                                    height: 6.h,
-                                  ),
-                                  Gap(10.sp),
-                                  Text(
-                                    scorex.toString(),
-                                    style: GoogleFonts.exo(
-                                      textStyle: TextStyle(
-                                        fontSize: 16.sp,
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                  ),
+                ),
+              ],
+            ),
+            buildCircularTimer(secondsDouble, _seconds++),
+            Container(
+              margin: EdgeInsets.only(right: 15.h),
+              child: Card(
+                color: HexColor('#7A5648'),
+                child: Container(
+                  padding: EdgeInsets.all(10.sp),
+                  child: Row(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset("assets/png/star.png", height: 6.h),
+                          Gap(10.sp),
+                          Text(
+                            scorex.toString(),
+                            style: GoogleFonts.exo(
+                              textStyle: TextStyle(
+                                fontSize: 16.sp,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                soal.isEmpty
-                    ? Visibility(
-                      visible: startx == false ? true : false,
-                      child: IconButton(
-                        onPressed: () => getsoal(),
-                        icon: Image.asset(
-                          height: 60.sp,
-                          "assets/png/mulaibermain.png",
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 18.sp,
+                backgroundColor: Colors.deepOrange[100],
+                child: Icon(
+                  LineIcons.child,
+                  size: 20.sp,
+                  color: Colors.orangeAccent,
+                ),
+              ),
+              SizedBox(width: 2.w),
+              Card(
+                color: HexColor('#7A5648'),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.sp),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 8.sp,
+                    vertical: 5.sp,
+                  ),
+                  child: Text(
+                    widget.nama.toString().toUpperCase(),
+                    style: GoogleFonts.baloo2(
+                      textStyle: TextStyle(
+                        fontSize: 13.sp,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 1.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              buildCircularTimer(secondsDouble, _seconds++),
+              Card(
+                color: HexColor('#7A5648'),
+                child: Padding(
+                  padding: EdgeInsets.all(10.sp),
+                  child: Row(
+                    children: [
+                      Image.asset("assets/png/star.png", height: 4.5.h),
+                      SizedBox(width: 2.w),
+                      Text(
+                        scorex.toString(),
+                        style: GoogleFonts.exo(
+                          textStyle: TextStyle(
+                            fontSize: 14.sp,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    )
-                    //  ElevatedButton(
-                    //   onPressed: () => getsoal(),
-                    //   // onPressed: () => startTimer(),
-                    //   child: Text('Mulai'),
-                    // )
-                    : ContainerGameSoalPilih(
-                      ket: soal[currentIndex]['ket_soal'] ?? 'Loading...',
-                    ),
-              ],
-            ),
-            // ElevatedButton(
-            //   onPressed: () {
-            //     setState(() {});
-            //   },
-            //   child: const Text('Next Soal'),
-            // ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnswerOption(int index, {double? width}) {
+    final item = soal[currentIndex]["jawaban"][index];
+    final content = InkWell(
+      onTap: () async {
+        if (int.parse(item['benar'].toString()) == 5) {
+          stopTimer();
+          setState(() {
+            scorex += 5;
+          });
+          dialogBenarSalah(context, "benar", "Jawaban Kamu Benar!").then((_) {
+            nextSoal();
+          });
+        } else {
+          stopTimer();
+          dialogBenarSalah(context, "salah", "Jawaban Kamu Salah!").then((_) {
+            nextSoal();
+          });
+        }
+      },
+      child: ContainerJawabangamePilih(
+        benar: int.parse(item['benar'].toString()),
+        linkgambar:
+            (item['resolvedLink'] ??
+                    item['link_gambar'] ??
+                    item['linkGambar'] ??
+                    '')
+                .toString()
+                .trim(),
+        imageBytes:
+            item['imageBytes'] is Uint8List
+                ? item['imageBytes'] as Uint8List
+                : null,
+      ),
+    );
+
+    if (width == null) {
+      return content;
+    }
+
+    return SizedBox(width: width, child: content);
+  }
+
+  Widget _buildLandscapeContent() {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _buildHeader(true),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
             soal.isEmpty
-                ? Container()
-                : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    InkWell(
-                      onTap: () async {
-                        if (int.parse(
-                              soal[currentIndex]["jawaban"][0]['benar']
-                                  .toString(),
-                            ) ==
-                            5) {
-                          stopTimer(); // Hentikan timer saat jawaban benar
-                          setState(() {
-                            scorex += 5; // Tambahkan skor jika benar
-                          });
-                          dialogBenarSalah(
-                            context,
-                            "benar",
-                            "Jawaban Kamu Benar!",
-                          ).then((value) {
-                            nextSoal();
-                            // startTimer();
-                            // Hentikan timer saat berpindah ke soal berikutnya
-                          });
-                        } else {
-                          stopTimer();
-                          dialogBenarSalah(
-                            context,
-                            "salah",
-                            "Jawaban Kamu Salah!",
-                          ).then((value) {
-                            nextSoal();
-                            // startTimer();
-                          });
-                          // print(a);
-                        }
-                      },
-                      child: ContainerJawabangamePilih(
-                        benar: int.parse(
-                          soal[currentIndex]["jawaban"][0]['benar'].toString(),
-                        ),
-                        linkgambar:
-                            soal[currentIndex]["jawaban"][0]['link_gambar']
-                                .toString(),
-                        imageBytes:
-                            soal[currentIndex]["jawaban"][0]['imageBytes']
-                                as Uint8List?,
-                      ),
+                ? Visibility(
+                  visible: startx == false ? true : false,
+                  child: IconButton(
+                    onPressed: () => getsoal(),
+                    icon: Image.asset(
+                      height: 60.sp,
+                      "assets/png/mulaibermain.png",
                     ),
-                    Gap(10.w),
-                    InkWell(
-                      child: ContainerJawabangamePilih(
-                        benar: int.parse(
-                          soal[currentIndex]["jawaban"][1]['benar'].toString(),
-                        ),
-                        linkgambar:
-                            soal[currentIndex]["jawaban"][1]['link_gambar']
-                                .toString(),
-                        imageBytes:
-                            soal[currentIndex]["jawaban"][1]['imageBytes']
-                                as Uint8List?,
-                      ),
-                      onTap: () async {
-                        // Logika ketika jawaban dipilih
-                        if (int.parse(
-                              soal[currentIndex]["jawaban"][1]['benar']
-                                  .toString(),
-                            ) ==
-                            5) {
-                          stopTimer(); // Hentikan timer saat jawaban benar
-                          setState(() {
-                            scorex += 5; // Tambahkan skor jika benar
-                          });
-                          dialogBenarSalah(
-                            context,
-                            "benar",
-                            "Jawaban Kamu Benar!",
-                          ).then((value) {
-                            nextSoal();
-                            // startTimer();
-                          });
-                        } else {
-                          stopTimer();
-                          dialogBenarSalah(
-                            context,
-                            "salah",
-                            "Jawaban Kamu Salah!",
-                          ).then((value) {
-                            nextSoal();
-                            // startTimer();
-                          });
-                          // print(a);
-                        }
-                      },
-                    ),
-                    Gap(10.w),
-                    InkWell(
-                      child: ContainerJawabangamePilih(
-                        benar: int.parse(
-                          soal[currentIndex]["jawaban"][2]['benar'].toString(),
-                        ),
-                        linkgambar:
-                            soal[currentIndex]["jawaban"][2]['link_gambar']
-                                .toString(),
-                        imageBytes:
-                            soal[currentIndex]["jawaban"][2]['imageBytes']
-                                as Uint8List?,
-                      ),
-                      onTap: () async {
-                        // Logika ketika jawaban dipilih
-                        if (int.parse(
-                              soal[currentIndex]["jawaban"][2]['benar']
-                                  .toString(),
-                            ) ==
-                            5) {
-                          stopTimer();
-                          setState(() {
-                            scorex += 5; // Tambahkan skor jika benar
-                          });
-                          dialogBenarSalah(
-                            context,
-                            "benar",
-                            "Jawaban Kamu Benar!",
-                          ).then((value) {
-                            nextSoal();
-                            // startTimer();
-                          });
-                        } else {
-                          stopTimer();
-                          dialogBenarSalah(
-                            context,
-                            "salah",
-                            "Jawaban Kamu Salah!",
-                          ).then((value) {
-                            nextSoal();
-                            // startTimer();
-                          });
-                          // print(a);
-                        }
-                      },
-                    ),
-                  ],
+                  ),
+                )
+                : ContainerGameSoalPilih(
+                  ket: soal[currentIndex]['ket_soal'] ?? 'Loading...',
                 ),
           ],
         ),
+        soal.isEmpty
+            ? Container()
+            : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _buildAnswerOption(0),
+                Gap(10.w),
+                _buildAnswerOption(1),
+                Gap(10.w),
+                _buildAnswerOption(2),
+              ],
+            ),
+      ],
+    );
+  }
+
+  Widget _buildPortraitContent() {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 4.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _buildHeader(false),
+            SizedBox(height: 2.h),
+            soal.isEmpty
+                ? Visibility(
+                  visible: startx == false ? true : false,
+                  child: IconButton(
+                    onPressed: () => getsoal(),
+                    icon: Image.asset(
+                      height: 60.sp,
+                      "assets/png/mulaibermain.png",
+                    ),
+                  ),
+                )
+                : ContainerGameSoalPilih(
+                  ket: soal[currentIndex]['ket_soal'] ?? 'Loading...',
+                ),
+            SizedBox(height: 2.h),
+            if (soal.isNotEmpty)
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 4.w,
+                runSpacing: 2.h,
+                children: [
+                  _buildAnswerOption(0, width: 28.w),
+                  _buildAnswerOption(1, width: 28.w),
+                  _buildAnswerOption(2, width: 28.w),
+                ],
+              ),
+          ],
+        ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        final isLandscape = orientation == Orientation.landscape;
+
+        return Scaffold(
+          body: Container(
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage("assets/png/bggame1.png"),
+                fit: BoxFit.cover,
+              ),
+            ),
+            child: SafeArea(
+              child:
+                  isLandscape
+                      ? _buildLandscapeContent()
+                      : _buildPortraitContent(),
+            ),
+          ),
+        );
+      },
     );
   }
 }

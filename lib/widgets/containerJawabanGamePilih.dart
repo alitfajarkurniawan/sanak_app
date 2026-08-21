@@ -1,8 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
-import 'package:sanak_app/widgets/dialogBenarSalah.dart';
 import 'package:sizer/sizer.dart';
 
 class ContainerJawabangamePilih extends StatelessWidget {
@@ -31,25 +29,54 @@ class ContainerJawabangamePilih extends StatelessWidget {
         margin: EdgeInsets.all(10.sp),
         child: Container(
           color: Colors.brown,
-          child: Center(
-            child:
-                imageBytes != null
-                    ? Image.memory(
-                      imageBytes!,
-                      width: 10.w,
-                      height: 20.h,
-                      fit: BoxFit.contain,
-                    )
-                    : linkgambar == ''
-                    ? CircularProgressIndicator()
-                    : Image.network(
-                      linkgambar,
-                      width: 10.w,
-                      height: 20.h,
-                      fit: BoxFit.contain,
-                    ),
-          ),
+          child: Center(child: _buildImage()),
         ),
+      ),
+    );
+  }
+
+  Widget _buildImage() {
+    final hasImageLink = linkgambar.trim().isNotEmpty;
+    // print(linkgambar);
+    if (imageBytes != null) {
+      return Image.memory(
+        imageBytes!,
+        width: 10.w,
+        height: 20.h,
+        fit: BoxFit.contain,
+        // errorBuilder: (context, error, stackTrace) => _imageError(),
+      );
+    }
+
+    if (!hasImageLink) {
+      return const CircularProgressIndicator(color: Colors.white);
+    }
+
+    return Image.network(
+      linkgambar.trim(),
+      width: 30.w,
+      height: 20.h,
+      fit: BoxFit.contain,
+      // loadingBuilder: (context, child, loadingProgress) {
+      //   if (loadingProgress == null) return child;
+      //   return const CircularProgressIndicator(color: Colors.white);
+      // },
+      errorBuilder: (context, error, stackTrace) => _imageError(),
+    );
+  }
+
+  Widget _imageError() {
+    return Container(
+      width: 10.w,
+      height: 20.h,
+      decoration: BoxDecoration(
+        color: Colors.white24,
+        borderRadius: BorderRadius.circular(12.sp),
+      ),
+      child: Icon(
+        Icons.broken_image_outlined,
+        color: Colors.white70,
+        size: 24.sp,
       ),
     );
   }

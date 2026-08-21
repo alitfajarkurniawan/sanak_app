@@ -4,20 +4,24 @@ import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
+import 'package:sanak_app/page/berandaPageV2.dart';
 import 'package:sanak_app/page/gamePilihGerakanPage.dart';
 import 'package:sanak_app/page/gamePuzzleRukunPageV2.dart';
 import 'package:sanak_app/page/gameTebakBacaanPage.dart';
 import 'package:sanak_app/page/gameTiruGerakanPage.dart';
+import 'package:sanak_app/functions/appSettings.dart';
 import 'package:sanak_app/widgets/cartoonListile.dart';
 import 'package:sizer/sizer.dart';
 
 class ListGamePage extends StatefulWidget {
   final String nama;
   final String asalsekolah;
+  final String idsiswa;
   const ListGamePage({
     super.key,
     required this.nama,
     required this.asalsekolah,
+    required this.idsiswa,
   });
 
   @override
@@ -29,25 +33,26 @@ class _ListGamePageState extends State<ListGamePage> {
   @override
   void initState() {
     super.initState();
-    _startBackgroundMusic();
+    // _startBackgroundMusic();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
   }
 
-  Future<void> _startBackgroundMusic() async {
-    // Inisialisasi BGM
-    FlameAudio.bgm.initialize();
+  // Future<void> _startBackgroundMusic() async {
+  //   isMuted = !(await AppSettings.isSoundEnabled());
+  //   if (isMuted) return;
 
-    // Preload audio agar tidak ada delay saat diputar
-    await FlameAudio.audioCache.load('backsound.mp3');
+  //   // Inisialisasi BGM
+  //   FlameAudio.bgm.initialize();
 
-    // Putar musik secara looping
-    if (!isMuted) {
-      FlameAudio.bgm.play('backsound.mp3', volume: 20);
-    }
-  }
+  //   // Preload audio agar tidak ada delay saat diputar
+  //   await FlameAudio.audioCache.load('backsound.mp3');
+
+  //   // Putar musik secara looping
+  //   FlameAudio.bgm.play('backsound.mp3', volume: 20);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +85,23 @@ class _ListGamePageState extends State<ListGamePage> {
                 width: double.infinity,
                 child: Row(
                   children: [
+                    InkWell(
+                      onTap: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder:
+                                (context) => BerandaPageV2(nama: widget.nama),
+                          ),
+                        );
+                      },
+                      child: const Icon(
+                        IconsaxPlusLinear.arrow_left_2,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                    Gap(2.w),
                     CircleAvatar(
                       radius: 20,
                       backgroundImage: AssetImage("assets/png/agam.png"),
@@ -113,6 +135,7 @@ class _ListGamePageState extends State<ListGamePage> {
                               (context) => GamePilihGerakanPage(
                                 nama: widget.nama,
                                 asalsekolah: widget.asalsekolah,
+                                idsiswa: widget.idsiswa,
                               ),
                         ),
                       );
@@ -133,6 +156,7 @@ class _ListGamePageState extends State<ListGamePage> {
                               (context) => GamePuzzleRukunPagev2(
                                 nama: widget.nama,
                                 asalsekolah: widget.asalsekolah,
+                                idsiswa: widget.idsiswa,
                               ),
                         ),
                       );
@@ -144,42 +168,42 @@ class _ListGamePageState extends State<ListGamePage> {
                       iconx: IconsaxPlusBold.game,
                     ),
                   ),
-                  InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (context) => GameTebakBacaanPage(
-                                nama: widget.nama,
-                                asalsekolah: widget.asalsekolah,
-                              ),
-                        ),
-                      );
-                    },
-                    child: CartoonListTile(
-                      title: "Menebak Bacaan",
-                      subtitle: "Menebak Bacaan Pada Gerakan Sholat",
-                      bgColor: Colors.green.shade400,
-                      iconx: IconsaxPlusBold.microphone_2,
-                    ),
-                  ),
-                  InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => GameTiruGerakanPage(),
-                        ),
-                      );
-                    },
-                    child: CartoonListTile(
-                      title: "Mengikuti Gerakan",
-                      subtitle: "Mengikuti Gerakan Sholat Sampai Selesai",
-                      bgColor: Colors.red.shade400,
-                      iconx: IconsaxPlusBold.video_circle,
-                    ),
-                  ),
+                  // InkWell(
+                  //   onTap: () {
+                  //     Navigator.push(
+                  //       context,
+                  //       MaterialPageRoute(
+                  //         builder:
+                  //             (context) => GameTebakBacaanPage(
+                  //               nama: widget.nama,
+                  //               asalsekolah: widget.asalsekolah,
+                  //             ),
+                  //       ),
+                  //     );
+                  //   },
+                  //   child: CartoonListTile(
+                  //     title: "Menebak Bacaan",
+                  //     subtitle: "Menebak Bacaan Pada Gerakan Sholat",
+                  //     bgColor: Colors.green.shade400,
+                  //     iconx: IconsaxPlusBold.microphone_2,
+                  //   ),
+                  // ),
+                  // InkWell(
+                  //   onTap: () {
+                  //     Navigator.push(
+                  //       context,
+                  //       MaterialPageRoute(
+                  //         builder: (context) => GameTiruGerakanPage(),
+                  //       ),
+                  //     );
+                  //   },
+                  //   child: CartoonListTile(
+                  //     title: "Mengikuti Gerakan",
+                  //     subtitle: "Mengikuti Gerakan Sholat Sampai Selesai",
+                  //     bgColor: Colors.red.shade400,
+                  //     iconx: IconsaxPlusBold.video_circle,
+                  //   ),
+                  // ),
                 ],
               ),
             ),

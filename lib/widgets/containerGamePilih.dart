@@ -12,8 +12,8 @@ class ContainerGameSoalPilih extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       // color: Colors.yellowAccent,
-      width: 50.w,
-      height: 50.h,
+      width: 85.w,
+      height: 40.h,
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Stack(
@@ -37,6 +37,7 @@ class ContainerGameSoalPilih extends StatelessWidget {
               ),
               padding: const EdgeInsets.all(12), // Ketebalan "bingkai kayu"
               child: Container(
+                padding: EdgeInsets.all(8.sp),
                 width: double.infinity,
                 height:
                     30.h, // Sesuaikan tinggi ideal untuk lanskap/tablet mini
@@ -51,11 +52,11 @@ class ContainerGameSoalPilih extends StatelessWidget {
                   // Pastikan Anda sudah mendaftarkan aset gambar di pubspec.yaml
                   child: Text(
                     ket,
-                    style: GoogleFonts.chango(
+                    style: GoogleFonts.baloo2(
                       textStyle: TextStyle(
-                        fontSize: 24.sp,
+                        fontSize: 25.sp,
                         color: Colors.black87,
-                        // fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
@@ -78,17 +79,17 @@ class ContainerGameSoalPilih extends StatelessWidget {
 
             // 2. Teks Judul dengan Efek Border Kontur (Stroke)
             Positioned(
-              top: 5,
+              // top: 10,
               child: Stack(
                 children: [
                   // Lapisan 1: Text Stroke Hitam/Cokelat Gelap (Outline)
                   Text(
                     'Pilih gambar Yang Betul',
-                    style: GoogleFonts.chango(
+                    style: GoogleFonts.baloo2(
                       textStyle: TextStyle(
-                        fontSize: 17.sp,
-                        color: Colors.yellowAccent,
-                        // fontWeight: FontWeight.bold,
+                        fontSize: 20.sp,
+                        color: Colors.orange,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
